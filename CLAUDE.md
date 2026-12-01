@@ -14,7 +14,7 @@ Go のバージョンの正は `Dockerfile` の `build-base` ステージの gol
 |---|---|
 | 静的解析 + 単体テスト | `make vet test` |
 | 結合テスト（IT イメージのビルド + 実行） | `make it`（= `make image-it test-it`） |
-| GitHub Actions ワークフローの lint | `make lint`（actionlint のみ。Go 用の linter は導入していない） |
+| CloudFormation テンプレートと GitHub Actions ワークフローの lint | `make lint`（cfn-lint は Docker の uv コンテナで（uv.lock に固定した版）、actionlint は go run で動く。Go 用の linter は導入していない） |
 | Discord へのコマンド登録 | `make register`（SSM から bot トークンを取得する。aws CLI の認証が必要） |
 
 `vet` / `test` / `lint` / `test-it` は、ホストで `go version` が実行できなければ自動で golang コンテナで動く（Docker が必要。結合テストをコンテナ経由で動かせるのは Linux の Docker Engine のみ）。

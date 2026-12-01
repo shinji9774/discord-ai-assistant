@@ -20,6 +20,9 @@ DEVCONTAINER_GO_MINOR = $(shell echo '$(DEVCONTAINER_IMAGE)' | sed -nE 's|^mcr\.
 # actionlint の版。上げるときはこの行を書き換える
 ACTIONLINT_VERSION ?= v1.7.12
 
+# cfn-lint は Python 製なので、uv のイメージの中で動かす。版は uv.lock で固定する
+UV_IMAGE ?= ghcr.io/astral-sh/uv:0.10.2-python3.13-trixie-slim
+
 # golang コンテナ内の作業ディレクトリとキャッシュ。キャッシュは名前付きボリュームで持ち回る
 CONTAINER_WORKDIR := /src
 CONTAINER_CACHE_DIR := /cache
@@ -59,7 +62,8 @@ help:
 vet: $(GO_RUN_DEPS) ## Run go vet
 	$(GO_RUN) go vet ./...
 
-lint: $(GO_RUN_DEPS) ## Run actionlint
+lint: $(GO_RUN_DEPS) ## Lint CloudFormation templates and GitHub workflows
+	docker run --rm -e UV_PROJECT_ENVIRONMENT=/tmp/venv -e UV_PYTHON_DOWNLOADS=never -v "$(CURDIR)":/work -w /work $(UV_IMAGE) uv run --locked cfn-lint cfn/*.yaml
 	$(GO_RUN) go run github.com/rhysd/actionlint/cmd/actionlint@$(ACTIONLINT_VERSION) .github/workflows/*.yml
 
 test: $(GO_RUN_DEPS) ## Run go test

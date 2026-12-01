@@ -502,3 +502,5 @@ Dependabot が PR を作ったとき、または更新したとき（rebase や�
 ### actionlint の版
 
 `make lint` の actionlint は、Makefile の `ACTIONLINT_VERSION` で版を固定している。上げるときはこの変数を書き換える。ホストで go が実行できなければ、自動で golang コンテナで実行する。
+
+cfn-lint の版は `uv.lock` で固定している。更新は `uv lock --upgrade-package cfn-lint` で行う。
