@@ -22,7 +22,7 @@ require (
 	github.com/moby/moby/api v1.57.0
 	github.com/testcontainers/testcontainers-go v0.45.0
 	github.com/thomas-vilte/dave-go v0.5.2-0.20261110231643-912e81502610
-	github.com/tphakala/go-flac v1.4.0
+	github.com/tphakala/go-flac v1.5.0
 	github.com/tphakala/go-opus v1.4.0
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/image v0.48.0
@@ -90,7 +90,7 @@ require (
 	github.com/thomas-vilte/mls-go v1.6.0 // indirect
 	github.com/tklauser/go-sysconf v0.4.0 // indirect
 	github.com/tklauser/numcpus v0.12.0 // indirect
-	github.com/tphakala/simd v1.14.0 // indirect
+	github.com/tphakala/simd v1.16.0 // indirect
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.69.0 // indirect
