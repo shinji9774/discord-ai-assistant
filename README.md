@@ -82,6 +82,7 @@ Discord の slash command から Amazon Translate と AWS Bedrock（Amazon Nova 
 - GitHub リポジトリ（このリポジトリを push 済みで、Actions が使えること）
 - Docker
 - AWS CLI（管理者の権限で認証済みであること）
+- 共有ネットワーク aws-network-base のスタックを配備済みであること。録音タスクのサブネットとセキュリティグループは、そのスタックの VPC の中に作る。配備の手順と参加の仕組みは、aws-network-base リポジトリの README.md を参照。
 
 ### Lambda の同時実行数の上限の確認
 

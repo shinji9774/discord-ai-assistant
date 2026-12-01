@@ -13,6 +13,10 @@ Parameters:
     Description: bot トークンを入れた SSM の SecureString のパラメータ名
     Default: /discord-ai-assistant/bot-token
     AllowedPattern: ^/.+
+  NetworkStackName:
+    Type: String
+    Description: 共有ネットワーク（aws-network-base）のスタック名
+    Default: aws-network-base
 
 Resources:
   IngressLogGroup:
@@ -498,67 +502,52 @@ Resources:
           VOICE_BUCKET_NAME: !Ref VoiceBucket
 
   # 録音タスクのネットワーク。Discord へ出るだけなので、パブリック IP でパブリックサブネットに置く（NAT は置かない）
-  RecorderVpc:
-    Type: AWS::EC2::VPC
+  # VPC・IGW・ルートテーブルは共有ネットワーク（aws-network-base）のものを使い、サブネットと SG だけを持つ
+  RecorderSubnetCidrs:
+    Type: Custom::SubnetCidrAllocation
     Properties:
-      CidrBlock: 10.20.0.0/16
-      EnableDnsSupport: true
-      EnableDnsHostnames: true
-
-  RecorderInternetGateway:
-    Type: AWS::EC2::InternetGateway
-
-  RecorderGatewayAttachment:
-    Type: AWS::EC2::VPCGatewayAttachment
-    Properties:
-      VpcId: !Ref RecorderVpc
-      InternetGatewayId: !Ref RecorderInternetGateway
+      ServiceToken:
+        Fn::ImportValue: !Sub "${NetworkStackName}-SubnetCidrAllocatorArn"
+      VpcId:
+        Fn::ImportValue: !Sub "${NetworkStackName}-VpcId"
 
   RecorderSubnetA:
     Type: AWS::EC2::Subnet
     Properties:
-      VpcId: !Ref RecorderVpc
-      CidrBlock: 10.20.0.0/24
+      VpcId:
+        Fn::ImportValue: !Sub "${NetworkStackName}-VpcId"
+      CidrBlock: !GetAtt RecorderSubnetCidrs.CidrA
       AvailabilityZone: !Select [0, !GetAZs ""]
 
   RecorderSubnetB:
     Type: AWS::EC2::Subnet
     Properties:
-      VpcId: !Ref RecorderVpc
-      CidrBlock: 10.20.1.0/24
+      VpcId:
+        Fn::ImportValue: !Sub "${NetworkStackName}-VpcId"
+      CidrBlock: !GetAtt RecorderSubnetCidrs.CidrB
       AvailabilityZone: !Select [1, !GetAZs ""]
-
-  RecorderRouteTable:
-    Type: AWS::EC2::RouteTable
-    Properties:
-      VpcId: !Ref RecorderVpc
-
-  RecorderDefaultRoute:
-    Type: AWS::EC2::Route
-    DependsOn: RecorderGatewayAttachment
-    Properties:
-      RouteTableId: !Ref RecorderRouteTable
-      DestinationCidrBlock: 0.0.0.0/0
-      GatewayId: !Ref RecorderInternetGateway
 
   RecorderSubnetARouteTableAssociation:
     Type: AWS::EC2::SubnetRouteTableAssociation
     Properties:
       SubnetId: !Ref RecorderSubnetA
-      RouteTableId: !Ref RecorderRouteTable
+      RouteTableId:
+        Fn::ImportValue: !Sub "${NetworkStackName}-PublicRouteTableId"
 
   RecorderSubnetBRouteTableAssociation:
     Type: AWS::EC2::SubnetRouteTableAssociation
     Properties:
       SubnetId: !Ref RecorderSubnetB
-      RouteTableId: !Ref RecorderRouteTable
+      RouteTableId:
+        Fn::ImportValue: !Sub "${NetworkStackName}-PublicRouteTableId"
 
   # 内向きは許可しない。外向きは Discord と AWS の API へ出る
   RecorderSecurityGroup:
     Type: AWS::EC2::SecurityGroup
     Properties:
       GroupDescription: recorder task - no inbound, all outbound
-      VpcId: !Ref RecorderVpc
+      VpcId:
+        Fn::ImportValue: !Sub "${NetworkStackName}-VpcId"
       SecurityGroupEgress:
         - IpProtocol: "-1"
           CidrIp: 0.0.0.0/0
