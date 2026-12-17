@@ -25,7 +25,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/moby/moby/api v1.57.1
 	github.com/testcontainers/testcontainers-go v0.45.0
-	github.com/thomas-vilte/dave-go v0.5.2-0.20261110231643-912e81502610
+	github.com/thomas-vilte/dave-go v0.6.0
 	github.com/tphakala/go-flac v1.5.0
 	github.com/tphakala/go-opus v1.5.0
 	go.yaml.in/yaml/v3 v3.0.6
@@ -92,7 +92,7 @@ require (
 	github.com/shirou/gopsutil/v4 v4.26.6 // indirect
 	github.com/sirupsen/logrus v1.9.4 // indirect
 	github.com/stretchr/testify v1.12.1 // indirect
-	github.com/thomas-vilte/mls-go v1.6.0 // indirect
+	github.com/thomas-vilte/mls-go v1.8.0 // indirect
 	github.com/tklauser/go-sysconf v0.4.0 // indirect
 	github.com/tklauser/numcpus v0.12.0 // indirect
 	github.com/tphakala/simd v1.19.0 // indirect
@@ -103,7 +103,7 @@ require (
 	go.opentelemetry.io/otel/log v1.47.0 // indirect
 	go.opentelemetry.io/otel/metric v1.47.0 // indirect
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
-	golang.org/x/crypto v0.58.0 // indirect
+	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 )
