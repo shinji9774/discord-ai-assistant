@@ -192,7 +192,7 @@ ingress に reserved concurrency 10 を設定する。このとき、未予約�
 
 ### 2-3. `cfn/bootstrap.yaml` のスタックを作る
 
-ECR リポジトリ、リリース用ロールを作る。管理者が最初に 1 回だけ行う。
+ECR リポジトリ、リリース用ロール、CI のテンプレート検証用ロールを作る。管理者が最初に 1 回だけ行う。
 
 パラメータ（`cfn/bootstrap.yaml`）:
 
@@ -221,7 +221,7 @@ ECR リポジトリ、リリース用ロールを作る。管理者が最初に 
      --parameter-overrides 'GitHubRepository=<owner>@<owner_id>/<repo>@<repo_id>' 'GitHubOidcProviderArn=<GitHub OIDC プロバイダの ARN>'
    ```
 
-4. 出力を取得する。`RepositoryUri` と `ReleaseRoleArn` を控える。
+4. 出力を取得する。`RepositoryUri`、`ReleaseRoleArn`、`ValidateRoleArn` を控える。
 
    ```sh
    aws cloudformation describe-stacks \
@@ -246,6 +246,7 @@ ECR リポジトリ、リリース用ロールを作る。管理者が最初に 
    | シークレット名 | 値 |
    |---|---|
    | `AWS_RELEASE_ROLE_ARN` | 2-3 の出力 `ReleaseRoleArn` |
+   | `AWS_VALIDATE_ROLE_ARN` | 2-3 の出力 `ValidateRoleArn`。CI が `cfn/app.yaml` を `validate-template` で検証する。未設定なら検証をスキップする |
    | `DISCORD_PUBLIC_KEY` | 「3. 公開鍵とトークンの設定」で入れる（この時点では作らなくてよい） |
 
 5. 「Settings」→「Pages」を開き、「Build and deployment」の「Source」を「GitHub Actions」にする。利用者向けの詳細ページ（`docs/`）は、リリースのワークフローが GitHub Pages に公開する。

@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: discord-ai-assistant の土台（ECR リポジトリ、GitHub OIDC、リリース用ロール）。管理者が最初に 1 回だけ作る
+Description: discord-ai-assistant の土台（ECR リポジトリ、GitHub OIDC、リリース用ロール、テンプレート検証用ロール）。管理者が最初に 1 回だけ作る
 
 Parameters:
   GitHubRepository:
@@ -72,6 +72,36 @@ Resources:
                   - !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${AppStackName}/*
                   - !Sub arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:changeSet/*/*
 
+  # app.yaml の検証（ValidateTemplate）だけができる。PR・main・タグの CI から引き受ける
+  ValidateRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: sts:AssumeRoleWithWebIdentity
+            Principal:
+              Federated: !Ref GitHubOidcProviderArn
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+              StringLike:
+                token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${GitHubRepository}:pull_request
+                  - !Sub repo:${GitHubRepository}:ref:refs/heads/main
+                  - !Sub repo:${GitHubRepository}:ref:refs/tags/v*
+      Policies:
+        - PolicyName: validate-template
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # ValidateTemplate はリソースレベルの権限を持たない
+              - Sid: ValidateTemplate
+                Effect: Allow
+                Action: cloudformation:ValidateTemplate
+                Resource: "*"
+
 Outputs:
   RepositoryUri:
     Description: ECR リポジトリの URI
@@ -79,3 +109,6 @@ Outputs:
   ReleaseRoleArn:
     Description: リリース用ロールの ARN
     Value: !GetAtt ReleaseRole.Arn
+  ValidateRoleArn:
+    Description: CI のテンプレート検証用ロールの ARN
+    Value: !GetAtt ValidateRole.Arn

@@ -42,3 +42,28 @@ jobs:
         run: make lint
       - name: Test review comment rendering
         run: make test-review-comment
+
+  # cfn-lint では検出できないサービス側の制約を、タグを切る前の PR で検出する。
+  # Dependabot と fork の PR は OIDC を使えないためスキップする
+  validate-template:
+    runs-on: ubuntu-latest
+    if: github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    permissions:
+      id-token: write
+      contents: read
+    # secrets コンテキストはジョブの if では使えないため、env に写してステップの if で判定する
+    env:
+      AWS_VALIDATE_ROLE_ARN: ${{ secrets.AWS_VALIDATE_ROLE_ARN }}
+    steps:
+      - name: Checkout source code
+        if: env.AWS_VALIDATE_ROLE_ARN != ''
+        uses: actions/checkout@v7
+      - name: Configure AWS credentials
+        if: env.AWS_VALIDATE_ROLE_ARN != ''
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ env.AWS_VALIDATE_ROLE_ARN }}
+          aws-region: ap-northeast-1
+      - name: Validate CloudFormation template
+        if: env.AWS_VALIDATE_ROLE_ARN != ''
+        run: aws cloudformation validate-template --template-body file://cfn/app.yaml

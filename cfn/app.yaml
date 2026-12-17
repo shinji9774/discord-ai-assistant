@@ -45,7 +45,7 @@ Parameters:
 Mappings:
   # SPA の全ファイル（数十件、数 MB）の送信と無効化に足りる時間とメモリ（webdeploy は期限の 10 秒前に作業を打ち切る）
   WebDeployLimits:
-    Default:
+    Standard:
       TimeoutSeconds: 300
       MemoryMb: 512
 
@@ -1000,8 +1000,8 @@ Resources:
       ImageConfig:
         EntryPoint: ["/webdeploy"]
       Architectures: [x86_64]
-      Timeout: !FindInMap [WebDeployLimits, Default, TimeoutSeconds]
-      MemorySize: !FindInMap [WebDeployLimits, Default, MemoryMb]
+      Timeout: !FindInMap [WebDeployLimits, Standard, TimeoutSeconds]
+      MemorySize: !FindInMap [WebDeployLimits, Standard, MemoryMb]
       Role: !GetAtt WebDeployRole.Arn
       Environment:
         Variables:
