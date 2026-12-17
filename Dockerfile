@@ -15,7 +15,7 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
     go build -trimpath -o /out/ ./tools/...
 
 # tsc の型検査がテストの import する共通の期待値ファイルを読むため、リポジトリ上と同じ相対位置に置く
-FROM node:24.17.0 AS web-build
+FROM node:26.15.0 AS web-build
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
