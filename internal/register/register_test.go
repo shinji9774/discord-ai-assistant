@@ -32,7 +32,7 @@ func TestRun_Success_ReplacesGlobalCommandsWithAllDefinitions(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Run() error = %v", err)
 	}
-	want := []discordfake.Registration{{ApplicationID: discordfake.FakeApplicationID, Authorization: "Bot token1", CommandNames: []string{"translate", "ask", "image", "summarize", "summarize-voice", "record-start", "record-stop", "record-optout", "help"}}}
+	want := []discordfake.Registration{{ApplicationID: discordfake.FakeApplicationID, Authorization: "Bot token1", CommandNames: []string{"translate", "ask", "image", "summarize", "summarize-voice", "record-start", "record-stop", "record-optout", "page", "table", "workspace", "help"}}}
 	if got := fake.Registrations(); !reflect.DeepEqual(got, want) {
 		t.Errorf("Registrations() = %+v, want %+v", got, want)
 	}
@@ -49,8 +49,8 @@ func TestRun_Success_PrintsRegisteredCommandNames(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Run() error = %v", err)
 	}
-	if got := stdout.String(); got != "translate\nask\nimage\nsummarize\nsummarize-voice\nrecord-start\nrecord-stop\nrecord-optout\nhelp\n" {
-		t.Errorf("stdout = %q, want %q", got, "translate\nask\nimage\nsummarize\nsummarize-voice\nrecord-start\nrecord-stop\nrecord-optout\nhelp\n")
+	if got := stdout.String(); got != "translate\nask\nimage\nsummarize\nsummarize-voice\nrecord-start\nrecord-stop\nrecord-optout\npage\ntable\nworkspace\nhelp\n" {
+		t.Errorf("stdout = %q, want %q", got, "translate\nask\nimage\nsummarize\nsummarize-voice\nrecord-start\nrecord-stop\nrecord-optout\npage\ntable\nworkspace\nhelp\n")
 	}
 }
 

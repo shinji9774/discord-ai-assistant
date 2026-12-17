@@ -49,6 +49,11 @@ const (
 	workerFunctionName    = "worker"
 	voiceBucketName       = "it-voice-bucket"
 
+	// /page・/table の配線。結合テストでは呼ばないので、ダミーの値でよい。
+	workspaceTableName   = "it-workspace-table"
+	workspaceWebBaseURL  = "https://example.invalid"
+	workspaceStaffRoleID = "1600000000000000001"
+
 	// 録音タスクの起動先。worker の RunTask は ecsfake が受ける。
 	recorderClusterARN        = "arn:aws:ecs:ap-northeast-1:000000000000:cluster/it-recorder"
 	recorderTaskDefinitionARN = "arn:aws:ecs:ap-northeast-1:000000000000:task-definition/it-recorder:1"
@@ -181,6 +186,10 @@ func setUp(ctx context.Context) error {
 		"RECORDER_SUBNET_IDS":                recorderSubnetIDs,
 		"RECORDER_SECURITY_GROUP_ID":         recorderSecurityGroupID,
 		"AWS_ENDPOINT_URL_ECS":               ecsURL,
+		"WORKSPACE_TABLE_NAME":               workspaceTableName,
+		"WEB_BASE_URL":                       workspaceWebBaseURL,
+		"GUILD_ID":                           voiceGuildID,
+		"STAFF_ROLE_ID":                      workspaceStaffRoleID,
 	})
 	if err != nil {
 		return err

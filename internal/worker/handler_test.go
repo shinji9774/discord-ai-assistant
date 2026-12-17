@@ -388,3 +388,71 @@ func TestHandle_DeadlineWithinReplyReserve_SkipsExecutionAndRepliesFailureMessag
 		t.Errorf("Handle() = %v, want DeadlineExceeded", err)
 	}
 }
+
+// componentCommand は、HandleComponent を実装するテスト用のコマンド。受けた Invocation を記録する。
+type componentCommand struct {
+	handled []command.Invocation
+}
+
+func (c *componentCommand) Definition() discord.SlashCommandCreate {
+	return discord.SlashCommandCreate{Name: "widget"}
+}
+
+func (c *componentCommand) Execute(context.Context, command.Invocation) (command.Result, error) {
+	return command.Result{Text: "executed"}, nil
+}
+
+func (c *componentCommand) HandleComponent(_ context.Context, inv command.Invocation) (command.Result, error) {
+	c.handled = append(c.handled, inv)
+	return command.Result{Text: "handled"}, nil
+}
+
+// plainCommand は、HandleComponent を実装しないテスト用のコマンド。
+type plainCommand struct{}
+
+func (plainCommand) Definition() discord.SlashCommandCreate {
+	return discord.SlashCommandCreate{Name: "plain"}
+}
+
+func (plainCommand) Execute(context.Context, command.Invocation) (command.Result, error) {
+	return command.Result{Text: "executed"}, nil
+}
+
+func newComponentHandler(responder *replytest.Responder, cmd command.Command) *worker.Handler {
+	registry := command.NewRegistry(cmd)
+	return worker.NewHandler(registry, responder, slog.New(slog.NewJSONHandler(&bytes.Buffer{}, nil)), replyReserve)
+}
+
+// 条件: ComponentCustomID を持つ依頼で、対象のコマンドが ComponentHandler を実装している。
+// 内容: Execute ではなく HandleComponent が呼ばれ、その結果が返信される。
+func TestHandle_ComponentForHandler_CallsHandleComponent(t *testing.T) {
+	cmd := &componentCommand{}
+	responder := &replytest.Responder{}
+	h := newComponentHandler(responder, cmd)
+	inv := command.Invocation{CommandName: "widget", ComponentCustomID: "widget:run:abc"}
+
+	err := h.Handle(context.Background(), inv)
+
+	if err != nil {
+		t.Errorf("Handle() = %v, want nil", err)
+	}
+	if want := []command.Invocation{inv}; !reflect.DeepEqual(cmd.handled, want) {
+		t.Errorf("handled = %+v, want %+v", cmd.handled, want)
+	}
+	assertReplyTexts(t, responder, []string{"handled"})
+}
+
+// 条件: ComponentCustomID を持つ依頼で、対象のコマンドが ComponentHandler を実装していない。
+// 内容: 「この操作には対応していません」だけを返信し、エラーは返さない。
+func TestHandle_ComponentForCommandWithoutHandler_RepliesUnsupported(t *testing.T) {
+	responder := &replytest.Responder{}
+	h := newComponentHandler(responder, plainCommand{})
+	inv := command.Invocation{CommandName: "plain", ComponentCustomID: "plain:run:abc"}
+
+	err := h.Handle(context.Background(), inv)
+
+	if err != nil {
+		t.Errorf("Handle() = %v, want nil", err)
+	}
+	assertReplyTexts(t, responder, []string{"この操作には対応していません。"})
+}

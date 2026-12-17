@@ -20,7 +20,7 @@ type messageLayout struct {
 // result.Files は、そのファイルの後ろにそのまま添付する。
 func layoutMessage(mention string, result command.Result) messageLayout {
 	layout := messageLayout{content: mention + result.Text}
-	if utf16Length(layout.content) > DiscordContentLimit {
+	if UTF16Length(layout.content) > DiscordContentLimit {
 		layout.content = mention + AttachmentNotice
 		layout.files = append(layout.files, discord.NewFile(attachmentFileName(result.Format), "", bytes.NewReader([]byte(result.Text))))
 	}
@@ -38,6 +38,7 @@ func attachmentFileName(format command.TextFormat) string {
 	return AttachmentFileName
 }
 
-func utf16Length(s string) int {
+// UTF16Length は Discord が本文の長さに数える UTF-16 のコード単位数を返す。
+func UTF16Length(s string) int {
 	return len(utf16.Encode([]rune(s)))
 }

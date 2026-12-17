@@ -15,6 +15,7 @@ const (
 	fakeGuildID  = "1100000000000000001"
 	memberPath   = "/guilds/" + fakeGuildID + "/members/1400000000000000004"
 	nicknamePath = "/guilds/" + fakeGuildID + "/members/@me"
+	tokenPath    = "/oauth2/token"
 )
 
 type reply struct {
@@ -52,6 +53,19 @@ func TestServerAddJSON_GetRegisteredPath_ReturnsJSON(t *testing.T) {
 
 	if want := (reply{Status: http.StatusOK, Body: `{"nick":"議事録 bot"}`}); got != want {
 		t.Errorf("GET = %+v, want %+v", got, want)
+	}
+}
+
+// 条件: POST のパスに JSON を登録して POST する
+// 内容: 登録した JSON を 200 で返す（GET には返さない）
+func TestServerAddJSONFor_PostRegisteredPath_ReturnsJSON(t *testing.T) {
+	fake := discordfake.New()
+	fake.AddJSONFor(http.MethodPost, tokenPath, map[string]string{"access_token": "t"})
+
+	got := call(t, fake, http.MethodPost, tokenPath, "grant_type=authorization_code")
+
+	if want := (reply{Status: http.StatusOK, Body: `{"access_token":"t"}`}); got != want {
+		t.Errorf("POST = %+v, want %+v", got, want)
 	}
 }
 

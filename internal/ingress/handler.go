@@ -20,8 +20,11 @@ const (
 	signatureHeader = "x-signature-ed25519"
 	timestampHeader = "x-signature-timestamp"
 
-	interactionTypePing    = 1
-	interactionTypeCommand = 2
+	interactionTypePing      = 1
+	interactionTypeCommand   = 2
+	interactionTypeComponent = 3
+
+	customIDSeparator = ":" // custom_id は「コマンド名:...」の形で、: より前がコマンド名
 
 	contentTypeHeader = "Content-Type"
 	contentTypeJSON   = "application/json"
@@ -32,6 +35,7 @@ const (
 	pongBody               = `{"type":1}`
 	deferredBody           = `{"type":5}`
 	privateDeferredBody    = `{"type":5,"data":{"flags":64}}`
+	deferredUpdateBody     = `{"type":6}` // ボタンを押したメッセージの更新を後で行う
 	logWorkerInvokeFailed  = "worker invoke failed"
 	responseTypeChannelMsg = 4
 )
@@ -61,13 +65,15 @@ type interaction struct {
 	} `json:"channel"`
 	Member struct {
 		Permissions discord.Permissions `json:"permissions"` // 実行元チャンネルでの実行者の権限
+		Roles       []string            `json:"roles"`       // 実行者がサーバで持つロールの ID
 		User        struct {
 			ID string `json:"id"`
 		} `json:"user"`
 	} `json:"member"`
 	Data struct {
-		Name    string `json:"name"`
-		Options []struct {
+		Name     string `json:"name"`
+		CustomID string `json:"custom_id"` // component interaction のボタンの custom_id
+		Options  []struct {
 			Name  string                               `json:"name"`
 			Type  discord.ApplicationCommandOptionType `json:"type"`
 			Value json.RawMessage                      `json:"value"`
@@ -127,6 +133,8 @@ func (h *Handler) Handle(ctx context.Context, req events.LambdaFunctionURLReques
 		return jsonResponse(pongBody), nil
 	case interactionTypeCommand:
 		return h.handleCommand(ctx, in), nil
+	case interactionTypeComponent:
+		return h.handleComponent(ctx, in), nil
 	default:
 		h.logger.Warn(logUnsupportedType, logKeyType, in.Type)
 		return textResponse(http.StatusBadRequest, unsupportedTypeBody), nil
@@ -148,6 +156,17 @@ func (h *Handler) handleCommand(ctx context.Context, in interaction) events.Lamb
 		return jsonResponse(privateDeferredBody)
 	}
 	return jsonResponse(deferredBody)
+}
+
+func (h *Handler) handleComponent(ctx context.Context, in interaction) events.LambdaFunctionURLResponse {
+	inv := toInvocation(in)
+	inv.CommandName, _, _ = strings.Cut(in.Data.CustomID, customIDSeparator)
+	inv.ComponentCustomID = in.Data.CustomID
+	if err := h.invoker.InvokeAsync(ctx, inv); err != nil {
+		h.logger.Error(logWorkerInvokeFailed, "command", inv.CommandName, "error", err)
+		return jsonResponse(failureBody(true))
+	}
+	return jsonResponse(deferredUpdateBody)
 }
 
 func toInvocation(in interaction) command.Invocation {
@@ -177,6 +196,7 @@ func toInvocation(in interaction) command.Invocation {
 		GuildID:           in.GuildID,
 		UserID:            in.Member.User.ID,
 		ChannelType:       in.Channel.Type,
+		MemberRoleIDs:     in.Member.Roles,
 	}
 }
 

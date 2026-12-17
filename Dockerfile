@@ -14,6 +14,16 @@ COPY tools ./tools
 RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
     go build -trimpath -o /out/ ./tools/...
 
+# tsc の型検査がテストの import する共通の期待値ファイルを読むため、リポジトリ上と同じ相対位置に置く
+FROM node:24.17.0 AS web-build
+WORKDIR /src/web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY testdata/workspace /src/testdata/workspace
+COPY internal/workspace/orderkey/testdata /src/internal/workspace/orderkey/testdata
+COPY web ./
+RUN npm run build
+
 FROM alpine:3.24 AS runtime-base
 
 FROM runtime-base AS tools
@@ -31,4 +41,5 @@ ENTRYPOINT ["/register"]
 
 # 本番。最後のステージなので、--target なしの docker build はこれを作る
 FROM runtime-base AS runtime
-COPY --from=build /out/ingress /out/worker /out/voicereporter /out/voicefailure /out/recorder /out/recordingfailure /
+COPY --from=build /out/ingress /out/worker /out/voicereporter /out/voicefailure /out/recorder /out/recordingfailure /out/webapi /out/webdeploy /
+COPY --from=web-build /src/web/dist /web

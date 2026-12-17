@@ -23,6 +23,7 @@ Discord のサーバーで使える AI アシスタント（bot）の使い方�
 | [/summarize](summarize.md) | チャンネルの会話を要約する |
 | [/summarize-voice](summarize-voice.md) | Craig の録音を文字起こしして要約する |
 | [/record-start・/record-stop・/record-optout](recording.md) | bot が録音して要約する |
+| [/page・/table・/workspace](workspace.md) | ワークスペースのページと表を読む。AI に質問する |
 
 `/help` は、コマンドの一覧とこのページへのリンクを表示します。
 

@@ -2,6 +2,7 @@
 package discordapi
 
 import (
+	"fmt"
 	"log/slog"
 
 	"github.com/disgoorg/disgo/rest"
@@ -23,4 +24,13 @@ func ClientOpts(baseURL string) []rest.ClientConfigOpt {
 		opts = append(opts, rest.WithURL(baseURL))
 	}
 	return opts
+}
+
+// BaseURL は REST のベース URL を返す。configured（EnvBaseURL の値）が空なら disgo の既定（https://discord.com/api/v10）、
+// 設定されていればその値をそのまま返す。ClientOpts と同じ規則で、disgo を使わない呼び出し側に使う。
+func BaseURL(configured string) string {
+	if configured != "" {
+		return configured
+	}
+	return fmt.Sprintf("%sv%d", rest.API, rest.Version)
 }

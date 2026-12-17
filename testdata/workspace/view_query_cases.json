@@ -1,0 +1,3725 @@
+[
+ {
+  "name": "絞り込みなしは Order 順",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r1",
+   "r2",
+   "r3",
+   "r4"
+  ]
+ },
+ {
+  "name": "equals text は完全一致",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "t",
+     "op": "equals",
+     "value": "banana"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r2"
+  ]
+ },
+ {
+  "name": "equals text は部分一致では一致しない",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "t",
+     "op": "equals",
+     "value": "banana split"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": []
+ },
+ {
+  "name": "equals select",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "s",
+     "op": "equals",
+     "value": "A"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r1",
+   "r3"
+  ]
+ },
+ {
+  "name": "equals date",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "d",
+     "op": "equals",
+     "value": "2026-01-10"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r1",
+   "r4"
+  ]
+ },
+ {
+  "name": "equals link",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "l",
+     "op": "equals",
+     "value": "https://b.example"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r2"
+  ]
+ },
+ {
+  "name": "equals multiSelect はいずれかの要素の一致",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "m",
+     "op": "equals",
+     "value": "y"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r1",
+   "r2"
+  ]
+ },
+ {
+  "name": "equals person は名前でいずれかの要素の一致",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "p",
+     "op": "equals",
+     "value": "carol"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r2"
+  ]
+ },
+ {
+  "name": "contains は大文字小文字を区別しない部分一致",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "t",
+     "op": "contains",
+     "value": "APPLE"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r1",
+   "r3"
+  ]
+ },
+ {
+  "name": "contains multiSelect は AsText への部分一致",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "m",
+     "op": "contains",
+     "value": "x"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r1",
+   "r4"
+  ]
+ },
+ {
+  "name": "isEmpty は空の値の行",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "t",
+     "op": "isEmpty",
+     "value": ""
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r4"
+  ]
+ },
+ {
+  "name": "isNotEmpty は空でない行",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "d",
+     "op": "isNotEmpty",
+     "value": ""
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r1",
+   "r2",
+   "r4"
+  ]
+ },
+ {
+  "name": "before は指定日より前で空の行を除く",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "d",
+     "op": "before",
+     "value": "2026-02-01"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r1",
+   "r4"
+  ]
+ },
+ {
+  "name": "after は指定日より後で空の行を除く",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "d",
+     "op": "after",
+     "value": "2026-01-10"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r2"
+  ]
+ },
+ {
+  "name": "before は date 列以外では無視する",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "t",
+     "op": "before",
+     "value": "a"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r1",
+   "r2",
+   "r3",
+   "r4"
+  ]
+ },
+ {
+  "name": "複数の絞り込みは AND",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "s",
+     "op": "equals",
+     "value": "A"
+    },
+    {
+     "columnId": "t",
+     "op": "contains",
+     "value": "apple"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r1",
+   "r3"
+  ]
+ },
+ {
+  "name": "昇順は空の値が最後",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [],
+   "sorts": [
+    {
+     "columnId": "t",
+     "descending": false
+    }
+   ]
+  },
+  "expectedRowIds": [
+   "r1",
+   "r2",
+   "r3",
+   "r4"
+  ]
+ },
+ {
+  "name": "降順でも空の値が最後",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [],
+   "sorts": [
+    {
+     "columnId": "t",
+     "descending": true
+    }
+   ]
+  },
+  "expectedRowIds": [
+   "r3",
+   "r2",
+   "r1",
+   "r4"
+  ]
+ },
+ {
+  "name": "複数キーの並べ替えは先頭のキーが優先で同値は次のキー",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [],
+   "sorts": [
+    {
+     "columnId": "d",
+     "descending": false
+    },
+    {
+     "columnId": "t",
+     "descending": true
+    }
+   ]
+  },
+  "expectedRowIds": [
+   "r1",
+   "r4",
+   "r2",
+   "r3"
+  ]
+ },
+ {
+  "name": "同値の行は元の Order 順",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [],
+   "sorts": [
+    {
+     "columnId": "s",
+     "descending": false
+    }
+   ]
+  },
+  "expectedRowIds": [
+   "r1",
+   "r3",
+   "r2",
+   "r4"
+  ]
+ },
+ {
+  "name": "削除済みの列を参照する絞り込みは無視する",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "gone",
+     "op": "equals",
+     "value": "zzz"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "r1",
+   "r2",
+   "r3",
+   "r4"
+  ]
+ },
+ {
+  "name": "削除済みの列を参照する並べ替えは無視する",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [],
+   "sorts": [
+    {
+     "columnId": "gone",
+     "descending": true
+    }
+   ]
+  },
+  "expectedRowIds": [
+   "r1",
+   "r2",
+   "r3",
+   "r4"
+  ]
+ },
+ {
+  "name": "絞り込みと並べ替えの組み合わせ",
+  "columns": [
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   },
+   {
+    "id": "s",
+    "name": "s",
+    "type": "select",
+    "options": [
+     {
+      "label": "A",
+      "color": "gray"
+     },
+     {
+      "label": "B",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "m",
+    "name": "m",
+    "type": "multiSelect",
+    "options": [
+     {
+      "label": "x",
+      "color": "gray"
+     },
+     {
+      "label": "y",
+      "color": "brown"
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "p",
+    "name": "p",
+    "type": "person",
+    "options": []
+   },
+   {
+    "id": "l",
+    "name": "l",
+    "type": "link",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "r1",
+    "order": "a",
+    "cells": {
+     "t": "Apple pie",
+     "s": "A",
+     "m": [
+      "x",
+      "y"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   },
+   {
+    "id": "r2",
+    "order": "b",
+    "cells": {
+     "t": "banana",
+     "s": "B",
+     "m": [
+      "y"
+     ],
+     "d": "2026-02-01",
+     "p": [
+      {
+       "id": "u-bob",
+       "name": "bob"
+      },
+      {
+       "id": "u-carol",
+       "name": "carol"
+      }
+     ],
+     "l": "https://b.example"
+    }
+   },
+   {
+    "id": "r3",
+    "order": "c",
+    "cells": {
+     "t": "cherry apple",
+     "s": "A",
+     "m": null,
+     "d": null,
+     "p": null,
+     "l": null
+    }
+   },
+   {
+    "id": "r4",
+    "order": "d",
+    "cells": {
+     "t": null,
+     "s": "B",
+     "m": [
+      "x"
+     ],
+     "d": "2026-01-10",
+     "p": [
+      {
+       "id": "u-alice",
+       "name": "alice"
+      }
+     ],
+     "l": "https://a.example"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "s",
+     "op": "equals",
+     "value": "A"
+    }
+   ],
+   "sorts": [
+    {
+     "columnId": "t",
+     "descending": true
+    }
+   ]
+  },
+  "expectedRowIds": [
+   "r3",
+   "r1"
+  ]
+ },
+ {
+  "name": "型変更で残った値は isEmpty に一致する",
+  "columns": [
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "k1",
+    "order": "a",
+    "cells": {
+     "d": "来週",
+     "t": "u"
+    }
+   },
+   {
+    "id": "k2",
+    "order": "b",
+    "cells": {
+     "d": "2026-03-01",
+     "t": "v"
+    }
+   },
+   {
+    "id": "k3",
+    "order": "c",
+    "cells": {
+     "d": "2026-01-01",
+     "t": "w"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "d",
+     "op": "isEmpty",
+     "value": ""
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "k1"
+  ]
+ },
+ {
+  "name": "型変更で残った値は before に一致しない",
+  "columns": [
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "k1",
+    "order": "a",
+    "cells": {
+     "d": "来週",
+     "t": "u"
+    }
+   },
+   {
+    "id": "k2",
+    "order": "b",
+    "cells": {
+     "d": "2026-03-01",
+     "t": "v"
+    }
+   },
+   {
+    "id": "k3",
+    "order": "c",
+    "cells": {
+     "d": "2026-01-01",
+     "t": "w"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "d",
+     "op": "before",
+     "value": "2026-12-31"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "k2",
+   "k3"
+  ]
+ },
+ {
+  "name": "型変更で残った値は after に一致しない",
+  "columns": [
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "k1",
+    "order": "a",
+    "cells": {
+     "d": "来週",
+     "t": "u"
+    }
+   },
+   {
+    "id": "k2",
+    "order": "b",
+    "cells": {
+     "d": "2026-03-01",
+     "t": "v"
+    }
+   },
+   {
+    "id": "k3",
+    "order": "c",
+    "cells": {
+     "d": "2026-01-01",
+     "t": "w"
+    }
+   }
+  ],
+  "view": {
+   "filters": [
+    {
+     "columnId": "d",
+     "op": "after",
+     "value": "2025-01-01"
+    }
+   ],
+   "sorts": []
+  },
+  "expectedRowIds": [
+   "k2",
+   "k3"
+  ]
+ },
+ {
+  "name": "型変更で残った値は並べ替えで最後",
+  "columns": [
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "k1",
+    "order": "a",
+    "cells": {
+     "d": "来週",
+     "t": "u"
+    }
+   },
+   {
+    "id": "k2",
+    "order": "b",
+    "cells": {
+     "d": "2026-03-01",
+     "t": "v"
+    }
+   },
+   {
+    "id": "k3",
+    "order": "c",
+    "cells": {
+     "d": "2026-01-01",
+     "t": "w"
+    }
+   }
+  ],
+  "view": {
+   "filters": [],
+   "sorts": [
+    {
+     "columnId": "d",
+     "descending": false
+    }
+   ]
+  },
+  "expectedRowIds": [
+   "k3",
+   "k2",
+   "k1"
+  ]
+ },
+ {
+  "name": "型変更で残った値は降順でも最後",
+  "columns": [
+   {
+    "id": "d",
+    "name": "d",
+    "type": "date",
+    "options": []
+   },
+   {
+    "id": "t",
+    "name": "t",
+    "type": "text",
+    "options": []
+   }
+  ],
+  "rows": [
+   {
+    "id": "k1",
+    "order": "a",
+    "cells": {
+     "d": "来週",
+     "t": "u"
+    }
+   },
+   {
+    "id": "k2",
+    "order": "b",
+    "cells": {
+     "d": "2026-03-01",
+     "t": "v"
+    }
+   },
+   {
+    "id": "k3",
+    "order": "c",
+    "cells": {
+     "d": "2026-01-01",
+     "t": "w"
+    }
+   }
+  ],
+  "view": {
+   "filters": [],
+   "sorts": [
+    {
+     "columnId": "d",
+     "descending": true
+    }
+   ]
+  },
+  "expectedRowIds": [
+   "k2",
+   "k3",
+   "k1"
+  ]
+ }
+]

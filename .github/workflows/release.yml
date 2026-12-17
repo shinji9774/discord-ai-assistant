@@ -55,7 +55,7 @@ jobs:
           name: ${{ vars.APP_STACK_NAME }}
           template: cfn/app.yaml
           capabilities: CAPABILITY_IAM
-          parameter-overrides: ImageUri=${{ steps.login-ecr.outputs.registry }}/${{ vars.IMAGE_NAME }}:${{ github.ref_name }},DiscordPublicKey=${{ secrets.DISCORD_PUBLIC_KEY }}
+          parameter-overrides: ImageUri=${{ steps.login-ecr.outputs.registry }}/${{ vars.IMAGE_NAME }}:${{ github.ref_name }},DiscordPublicKey=${{ secrets.DISCORD_PUBLIC_KEY }},GuildId=${{ vars.GUILD_ID }},StaffRoleId=${{ vars.STAFF_ROLE_ID }},OAuthClientId=${{ vars.OAUTH_CLIENT_ID }},WorkspaceTableNameOverride=${{ vars.WORKSPACE_TABLE_NAME_OVERRIDE }}
           no-execute-changeset: true
           no-delete-failed-changeset: true
           change-set-name: ${{ steps.tag.outputs.changeset_name }}

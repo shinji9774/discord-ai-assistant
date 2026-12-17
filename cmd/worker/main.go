@@ -14,6 +14,7 @@ import (
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockagentcore"
 	"github.com/aws/aws-sdk-go-v2/service/bedrockruntime"
+	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
 	"github.com/aws/aws-sdk-go-v2/service/ecs"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/ssm"
@@ -24,6 +25,7 @@ import (
 	"discord-ai-assistant/internal/catalog"
 	"discord-ai-assistant/internal/config"
 	"discord-ai-assistant/internal/discordapi"
+	"discord-ai-assistant/internal/guildmember"
 	"discord-ai-assistant/internal/imagegen"
 	"discord-ai-assistant/internal/llm"
 	"discord-ai-assistant/internal/reply"
@@ -34,6 +36,9 @@ import (
 	"discord-ai-assistant/internal/voicesummary/craig"
 	"discord-ai-assistant/internal/websearch"
 	"discord-ai-assistant/internal/worker"
+	"discord-ai-assistant/internal/workspace"
+	"discord-ai-assistant/internal/workspaceai"
+	"discord-ai-assistant/internal/workspaceview"
 )
 
 const (
@@ -44,6 +49,10 @@ const (
 	envRecorderTaskDefinition = "RECORDER_TASK_DEFINITION_ARN"
 	envRecorderSubnets        = "RECORDER_SUBNET_IDS" // カンマ区切り
 	envRecorderSecurityGroup  = "RECORDER_SECURITY_GROUP_ID"
+	envWorkspaceTable         = "WORKSPACE_TABLE_NAME"
+	envWebBaseURL             = "WEB_BASE_URL"
+	envGuildID                = "GUILD_ID"
+	envStaffRoleID            = "STAFF_ROLE_ID"
 	subnetSeparator           = ","
 	msgConfigLoadFailed       = "config load failed"
 	msgBotTokenLoadFailed     = "bot token load failed"
@@ -75,6 +84,10 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 	launchTarget, err := recorderLaunchTarget()
+	if err != nil {
+		return err
+	}
+	workspaceTable, workspaceDeps, err := workspaceEnv()
 	if err != nil {
 		return err
 	}
@@ -115,7 +128,13 @@ func run(logger *slog.Logger) error {
 		Launcher: voicerecording.NewECSLauncher(ecs.NewFromConfig(awsConfig), launchTarget),
 		Now:      time.Now,
 	}
-	registry := catalog.New(catalog.Dependencies{Generator: generator, ToolGenerator: generator, Searcher: searcher, Logger: logger, ImageGenerator: imageGenerator, Translator: translator, Fetcher: fetcher, History: history, Voice: voice, Recording: recording, BotToken: token}, cfg)
+	dynamoClient := dynamodb.NewFromConfig(awsConfig)
+	workspaceDeps.Service = workspace.NewService(workspace.NewDynamoStore(dynamoClient, workspaceTable), time.Now)
+	workspaceAI := workspaceai.Deps{
+		Members: guildmember.NewDiscordDirectory(http.DefaultClient, discordapi.BaseURL(discordBaseURL), token, workspaceDeps.GuildID, time.Now),
+		Pending: workspaceai.NewDynamoPendingStore(dynamoClient, workspaceTable, time.Now),
+	}
+	registry := catalog.New(catalog.Dependencies{Generator: generator, ToolGenerator: generator, Searcher: searcher, Logger: logger, ImageGenerator: imageGenerator, Translator: translator, Fetcher: fetcher, History: history, Voice: voice, Recording: recording, Workspace: workspaceDeps, WorkspaceAI: workspaceAI, BotToken: token}, cfg)
 	responder := reply.NewDiscordResponder(discordBaseURL)
 	replyReserve := time.Duration(cfg.ReplyReserveSeconds) * time.Second
 	lambda.Start(worker.NewHandler(registry, responder, logger, replyReserve).Handle)
@@ -137,6 +156,24 @@ func recorderLaunchTarget() (voicerecording.LaunchTarget, error) {
 		TaskDefinitionARN: values[envRecorderTaskDefinition],
 		SubnetIDs:         strings.Split(values[envRecorderSubnets], subnetSeparator),
 		SecurityGroupID:   values[envRecorderSecurityGroup],
+	}, nil
+}
+
+// workspaceEnv は、/page・/table のテーブル名と、Service 以外の Deps を環境変数から読む。どれかが無ければエラー。
+// Service は呼び出し側で組み立てる。TableRows は catalog が設定から入れる。
+func workspaceEnv() (string, workspaceview.Deps, error) {
+	values := make(map[string]string)
+	for _, name := range []string{envWorkspaceTable, envWebBaseURL, envGuildID, envStaffRoleID} {
+		value, err := requireEnv(name)
+		if err != nil {
+			return "", workspaceview.Deps{}, err
+		}
+		values[name] = value
+	}
+	return values[envWorkspaceTable], workspaceview.Deps{
+		WebBaseURL:  values[envWebBaseURL],
+		GuildID:     values[envGuildID],
+		StaffRoleID: values[envStaffRoleID],
 	}, nil
 }
 

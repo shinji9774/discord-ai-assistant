@@ -10,10 +10,14 @@ import (
 	"discord-ai-assistant/internal/reply"
 )
 
-const UnsupportedCommandMessage = "対応していないコマンドです。"
+const (
+	UnsupportedCommandMessage   = "対応していないコマンドです。"
+	UnsupportedComponentMessage = "この操作には対応していません。"
+)
 
 const (
 	msgUnsupportedCommand = "unsupported command"
+	msgUnsupportedAction  = "unsupported component"
 	msgCommandSucceeded   = "command succeeded"
 	msgCommandFailed      = "command failed"
 	msgFailureNotifyError = "failure notification failed"
@@ -50,11 +54,21 @@ func (h *Handler) Handle(ctx context.Context, inv command.Invocation) error {
 	cmd, ok := h.registry.Find(inv.CommandName)
 	if !ok {
 		h.logger.Warn(msgUnsupportedCommand, logKeyCommand, inv.CommandName)
-		return h.replyUnsupported(ctx, inv)
+		return h.replyUnsupported(ctx, inv, UnsupportedCommandMessage)
+	}
+
+	run := cmd.Execute
+	if inv.ComponentCustomID != "" {
+		handler, ok := cmd.(command.ComponentHandler)
+		if !ok {
+			h.logger.Warn(msgUnsupportedAction, logKeyCommand, inv.CommandName)
+			return h.replyUnsupported(ctx, inv, UnsupportedComponentMessage)
+		}
+		run = handler.HandleComponent
 	}
 
 	start := time.Now()
-	result, err := h.executeAndReply(ctx, cmd, inv)
+	result, err := h.executeAndReply(ctx, run, inv)
 	if err != nil {
 		h.notifyFailure(ctx, inv, result, err)
 		return err
@@ -82,23 +96,23 @@ func (h *Handler) logResult(ctx context.Context, inv command.Invocation, result 
 }
 
 // replyUnsupported は未対応のメッセージを返信する。返信に失敗したら、ログに残して元のエラーを返す。
-func (h *Handler) replyUnsupported(ctx context.Context, inv command.Invocation) error {
-	err := h.responder.Respond(ctx, inv, command.Result{Text: UnsupportedCommandMessage})
+func (h *Handler) replyUnsupported(ctx context.Context, inv command.Invocation, message string) error {
+	err := h.responder.Respond(ctx, inv, command.Result{Text: message})
 	if err != nil {
 		h.logger.Error(msgUnsupportedNotifyError, logKeyCommand, inv.CommandName, logKeyError, err.Error())
 	}
 	return err
 }
 
-// executeAndReply は返信の時間を残した ctx でコマンドを実行し、結果を返信する。
-func (h *Handler) executeAndReply(ctx context.Context, cmd command.Command, inv command.Invocation) (command.Result, error) {
+// executeAndReply は返信の時間を残した ctx で run を実行し、結果を返信する。
+func (h *Handler) executeAndReply(ctx context.Context, run func(context.Context, command.Invocation) (command.Result, error), inv command.Invocation) (command.Result, error) {
 	execCtx, cancel := withReplyReserve(ctx, h.replyReserve)
 	defer cancel()
 	if execCtx.Err() != nil {
 		return command.Result{}, execCtx.Err()
 	}
 
-	result, err := cmd.Execute(execCtx, inv)
+	result, err := run(execCtx, inv)
 	if err != nil {
 		return result, err
 	}

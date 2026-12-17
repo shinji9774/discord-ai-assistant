@@ -116,6 +116,7 @@ jobs:
                 - <module>.files: モジュール全体の変更ファイル一覧（使っていない部分の変更も含む）
               - affected-packages.tsv: 変わったモジュールに依存するこのリポジトリのパッケージ（列: module, package, build_tags。build_tags が integration のものは CI の integration テストで実行される）
               - go-test.txt: affected-packages.tsv のうち build_tags が空のパッケージの `go test` の出力。末尾に終了コード。「no affected unit-test packages」ならテスト対象なし
+              - npm（web/）の PR では go.mod と go.sum が変わらないので、上の事実はすべて空になる。npm の依存の変化は PR の差分の web/package.json と web/package-lock.json から読む
 
             更新された依存ごとに次を調べ、dependencies に 1 件ずつ入れる。
             1. changelog とリリースノート: from から to までのすべての版を、次の順に探す。
@@ -130,13 +131,14 @@ jobs:
             3. security_fixes: セキュリティ修正を CVE か GHSA の番号つきで書く。GitHub Advisory Database（https://github.com/advisories）も調べる。なければ「なし」。
             4. usages: 変更された API がリポジトリ内で使われている箇所を Grep で探し、「- path:line `識別子`」の箇条書きで書く。使われていなければ「なし」。
             5. license_change: ライセンスが変わったか。変わっていれば変更前と変更後を書く。変わっていなければ「変更なし」。
-            6. test_coverage: facts/affected-packages.tsv と facts/go-test.txt を使い、usages の箇所を動かしているテストを Read で読む。「- path:line `TestName`: 何を確かめているか（結果: 成功／失敗／CI の integration テストで実行）」の箇条書きで書く。結果は、build_tags が空のパッケージなら go-test.txt から、integration のパッケージなら「CI の integration テストで実行」とする。該当するテストがなければ「なし」。
+            6. test_coverage: facts/affected-packages.tsv と facts/go-test.txt を使い、usages の箇所を動かしているテストを Read で読む。「- path:line `TestName`: 何を確かめているか（結果: 成功／失敗／CI の integration テストで実行）」の箇条書きで書く。結果は、build_tags が空のパッケージなら go-test.txt から、integration のパッケージなら「CI の integration テストで実行」とする。該当するテストがなければ「なし」。npm の依存は、usages の箇所を動かしている web/src のテストを Read で読み、結果は「CI の web テストで実行」とする。
 
-            依存ごとの調べものとは別に、トップレベルの graph_changes を書く。facts/module-changes.tsv と facts/mod-graph.diff から、Dependabot が直接更新した依存以外の変化（追加・削除・間接依存の版の変化）とその原因を「- module old→new: 原因」の箇条書きで書く。なければ「なし」。原因を説明できた変化は checks に入れない。説明できなかったものだけ checks に入れる。
+            依存ごとの調べものとは別に、トップレベルの graph_changes を書く。facts/module-changes.tsv と facts/mod-graph.diff（npm の PR では PR の差分の web/package-lock.json）から、Dependabot が直接更新した依存以外の変化（追加・削除・間接依存の版の変化）とその原因を「- module old→new: 原因」の箇条書きで書く。なければ「なし」。原因を説明できた変化は checks に入れない。説明できなかったものだけ checks に入れる。
 
             impacts（複数可）:
             - gomod: 更新された依存を使っているのが cmd/ か internal/ の _test.go 以外のファイルなら「本番のバイナリ」。_test.go だけなら「テストのみ」。
-            - docker: golang イメージは「本番のバイナリ」と「テストのみ」の両方。alpine など実行用のイメージは「本番のバイナリ」。
+            - npm: 更新された依存を web/src のテスト以外のファイルが import しているか、ビルド（vite.config.ts、tsconfig.json、package.json の build スクリプト）で使っていれば「本番の Web 画面」。web/src のテストからだけ使っていれば「テストのみ」。
+            - docker: golang イメージは「本番のバイナリ」と「テストのみ」の両方。node イメージは「本番の Web 画面」。alpine など実行用のイメージは「本番のバイナリ」。
             - github-actions: 「CI・リリースのワークフロー」。
 
             priority:

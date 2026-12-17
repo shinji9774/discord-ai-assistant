@@ -21,6 +21,7 @@ const (
 
 	indexPage     = "index.md"
 	recordingPage = "recording.md"
+	workspacePage = "workspace.md"
 
 	// noDetailPage は、詳細ページを持たないコマンドに対応させる値。
 	noDetailPage = ""
@@ -50,6 +51,9 @@ var commandPages = map[string]string{
 	"record-start":    recordingPage,
 	"record-stop":     recordingPage,
 	"record-optout":   recordingPage,
+	"page":            workspacePage,
+	"table":           workspacePage,
+	"workspace":       workspacePage,
 	help.CommandName:  noDetailPage,
 }
 

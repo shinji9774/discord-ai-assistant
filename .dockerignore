@@ -3,3 +3,5 @@ docs
 test
 cfn
 .github
+web/node_modules
+web/dist

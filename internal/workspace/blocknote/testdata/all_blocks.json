@@ -1,0 +1,36 @@
+[
+  {"id":"b1","type":"heading","props":{"level":1},"content":[{"type":"text","text":"議事録","styles":{}}],"children":[]},
+  {"id":"b2","type":"heading","props":{"level":2},"content":[{"type":"text","text":"概要","styles":{}}],"children":[]},
+  {"id":"b3","type":"heading","props":{"level":3},"content":[{"type":"text","text":"詳細","styles":{}}],"children":[]},
+  {"id":"b4","type":"paragraph","props":{},"content":[
+    {"type":"text","text":"太字","styles":{"bold":true}},
+    {"type":"text","text":"と","styles":{}},
+    {"type":"text","text":"斜体","styles":{"italic":true}},
+    {"type":"text","text":"と","styles":{}},
+    {"type":"text","text":"code","styles":{"code":true}},
+    {"type":"text","text":"と下線","styles":{"underline":true,"textColor":"red"}},
+    {"type":"text","text":"と","styles":{}},
+    {"type":"link","href":"https://example.com/a","content":[{"type":"text","text":"リンク","styles":{}}]}
+  ],"children":[]},
+  {"id":"b5","type":"bulletListItem","props":{},"content":[{"type":"text","text":"親の項目","styles":{}}],"children":[
+    {"id":"b6","type":"bulletListItem","props":{},"content":[{"type":"text","text":"子の項目","styles":{}}],"children":[
+      {"id":"b7","type":"numberedListItem","props":{},"content":[{"type":"text","text":"孫の番号","styles":{}}],"children":[]}
+    ]},
+    {"id":"b8","type":"bulletListItem","props":{},"content":[{"type":"text","text":"子の項目その 2","styles":{}}],"children":[]}
+  ]},
+  {"id":"b9","type":"numberedListItem","props":{},"content":[{"type":"text","text":"一つ目","styles":{}}],"children":[]},
+  {"id":"b10","type":"numberedListItem","props":{},"content":[{"type":"text","text":"二つ目","styles":{}}],"children":[]},
+  {"id":"b11","type":"numberedListItem","props":{},"content":[{"type":"text","text":"三つ目","styles":{}}],"children":[]},
+  {"id":"b12","type":"paragraph","props":{},"content":[{"type":"text","text":"番号の振り直し","styles":{}}],"children":[]},
+  {"id":"b13","type":"numberedListItem","props":{},"content":[{"type":"text","text":"新しい一つ目","styles":{}}],"children":[]},
+  {"id":"b14","type":"checkListItem","props":{"checked":true},"content":[{"type":"text","text":"完了した作業","styles":{}}],"children":[]},
+  {"id":"b15","type":"checkListItem","props":{"checked":false},"content":[{"type":"text","text":"未完了の作業","styles":{}}],"children":[]},
+  {"id":"b16","type":"toggleListItem","props":{},"content":[{"type":"text","text":"折りたたみの見出し","styles":{}}],"children":[
+    {"id":"b17","type":"toggleListItem","props":{},"content":[{"type":"text","text":"折りたたみの中身","styles":{}}],"children":[]}
+  ]},
+  {"id":"b18","type":"quote","props":{},"content":[{"type":"text","text":"引用の文","styles":{}}],"children":[]},
+  {"id":"b19","type":"codeBlock","props":{"language":"go"},"content":[{"type":"text","text":"fmt.Println(\"hi\")\nreturn","styles":{}}],"children":[]},
+  {"id":"b20","type":"divider","props":{},"children":[]},
+  {"id":"b21","type":"tableView","props":{"tableId":"t-1"},"children":[]},
+  {"id":"b22","type":"tableView","props":{"tableId":"t-2"},"children":[]}
+]

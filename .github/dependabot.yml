@@ -1,6 +1,7 @@
 # 依存の更新。バージョン更新は月次、セキュリティ更新は随時（アラートごとに個別の PR）。
-# gomod のグループは記述順で先に一致したものに入るので、「その他」（go-modules）を最後に置く。
+# gomod と npm のグループは記述順で先に一致したものに入るので、「その他」（go-modules、npm）を最後に置く。
 # major の更新はどのグループにも一致せず、依存ごとに個別の PR になる。
+# ただし npm の、版を揃えて上げる必要があるパッケージ群（update-types を付けていないグループ）は、major も含めて群ごとに 1 つの PR にする。
 version: 2
 updates:
   - package-ecosystem: gomod
@@ -32,6 +33,33 @@ updates:
       interval: monthly
     groups:
       github-actions:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  # web/（フロントエンド）の npm 依存
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: monthly
+    groups:
+      blocknote:
+        applies-to: version-updates
+        patterns: ["@blocknote/*"]
+      fullcalendar:
+        applies-to: version-updates
+        patterns: ["@fullcalendar/*"]
+      mantine:
+        applies-to: version-updates
+        patterns: ["@mantine/*"]
+      react:
+        applies-to: version-updates
+        patterns:
+          - react
+          - react-dom
+          - "@types/react"
+          - "@types/react-dom"
+      npm:
         applies-to: version-updates
         patterns: ["*"]
         update-types: [minor, patch]

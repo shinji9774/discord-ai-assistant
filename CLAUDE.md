@@ -63,6 +63,7 @@ package by feature。`internal/` 直下は機能パッケージ（`ask`, `transl
 - `config.Parse` は未知のキーを拒否する（`KnownFields(true)`）。値の検証は `internal/config/check` が `go-playground/validator` の `validate` タグで行い、エラーには yaml のキー名を付ける。独自タグに `notblank` がある。
 - 各機能パッケージが自前の `Config` struct を持ち、`config.Config` がそれらを束ねる。テストでは `internal/config/configtest` を使う。
 - 環境変数は Lambda と ECS タスクの配線情報だけに使う（`DISCORD_PUBLIC_KEY`, `WORKER_FUNCTION_NAME`, `BOT_TOKEN_PARAMETER_NAME`, `VOICE_BUCKET_NAME`）。worker は録音タスクの起動に `RECORDER_CLUSTER_ARN`, `RECORDER_TASK_DEFINITION_ARN`, `RECORDER_SUBNET_IDS`, `RECORDER_SECURITY_GROUP_ID` を使い、recorder は RunTask の overrides で渡される `GUILD_ID` と `REQUEST_ID` を読む。bot トークン本体は SSM Parameter Store から読む。`DISCORD_API_BASE_URL` と `CRAIG_BASE_URL` は結合テストで fake へ向けるためのもの。
+`DISCORD_API_BASE_URL` は Discord API のベース URL（既定 `https://discord.com/api/v10`）をそのまま置き換え、すべての cmd が同じ解釈をする。
 
 ### `/summarize-voice` のフロー
 

@@ -15,6 +15,8 @@ import (
 	"discord-ai-assistant/internal/translate"
 	"discord-ai-assistant/internal/voicerecording"
 	"discord-ai-assistant/internal/voicesummary"
+	"discord-ai-assistant/internal/workspaceai"
+	"discord-ai-assistant/internal/workspaceview"
 )
 
 const (
@@ -35,6 +37,8 @@ type Config struct {
 	Summarize           summarize.Config      `yaml:"summarize"`
 	SummarizeVoice      voicesummary.Config   `yaml:"summarize_voice"`
 	Recording           voicerecording.Config `yaml:"recording"`
+	WorkspaceView       workspaceview.Config  `yaml:"workspace_view"`
+	WorkspaceAI         workspaceai.Config    `yaml:"workspace_ai"`
 }
 
 // Load は、同梱した config.yaml を読んで検証する。

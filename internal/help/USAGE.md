@@ -8,6 +8,8 @@
 - `/summarize` チャンネルの会話を要約する
 - `/summarize-voice` Craig の録音を文字起こしして要約する
 - `/record-start` `/record-stop` `/record-optout` bot が録音して要約する
+- `/page` `/table` ワークスペースのページと表を読む
+- `/workspace` ワークスペースについて AI に質問する（スタッフは変更も提案できる）
 - `/help` この使い方を表示する
 
 AI の回答は誤りを含むことがあります。

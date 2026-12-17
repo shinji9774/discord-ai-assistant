@@ -17,6 +17,8 @@ Discord の slash command から Amazon Translate と AWS Bedrock（Amazon Nova 
 | `/image` | 文章から図を 1 枚生成して投稿する。引数は、文章（`prompt`、必須、最大 1000 文字）、縦横比（`aspect_ratio`）、元にする画像（`source`）、公開範囲（`visibility`）。`source` を指定すると、その画像の線と構図を元に図として描き直す |
 | `/summarize` | 実行したチャンネルの会話を要約する（期間と bot の投稿を含めるかを指定できる） |
 | `/summarize-voice` | Craig で録音したボイスチャンネルの会話を、話者名と経過時刻つきで文字起こしし、要約をチャンネルに投稿する |
+| `/page` | Web ワークスペースのページを、タイトルの一部で探して本文を表示する（実行した人にだけ見える） |
+| `/table` | Web ワークスペースの表のビューを、名前の一部で探して先頭の行を表示する（実行した人にだけ見える） |
 
 ### 構成
 
@@ -73,6 +75,8 @@ Discord の slash command から Amazon Translate と AWS Bedrock（Amazon Nova 
 - テキスト生成のモデルは `text_model_id` で指定する。CloudFormation のパラメータ `BedrockModelId` は廃止した。既存のスタックを更新するときは、このパラメータを渡さない。
 - `summarize`: /summarize の既定の期間（`default_period_hours`、24 時間）、要約に含める投稿の上限（`max_messages`、1000 件）、出力トークンの上限（`max_output_tokens`）、要約の指示文（`system_prompt`）
 - `summarize_voice`: /summarize-voice の Craig の URL（`craig_base_url`）、扱える録音の長さの上限（`max_recording_minutes`、180 分）、出力トークンの上限（`max_output_tokens`）、要約の指示文（`system_prompt`）
+- `workspace_view`: /table が表示する行数（`table_rows`、10 行。1 以上）
+- `workspace_ai`: /workspace の出力トークンの上限（`max_output_tokens`）、ツールを使う往復の上限（`max_tool_turns`、10 回）、モデルへの指示文（`system_prompt`）
 
 ## 前提
 
@@ -120,6 +124,8 @@ ingress に reserved concurrency 10 を設定する。このとき、未予約�
 6. 「Bot」の画面で bot トークンを発行し（「Reset Token」）、控える。トークンは 1 度しか表示されない。チャット、ソースコード、ログに貼らない。
 7. この bot に必要な権限（スコープ）は `applications.commands` と `bot` の 2 つ。招待 URL はこの 2 つで作る（「7. サーバへの招待と利用制限」）。
 8. 「Bot」画面の「Privileged Gateway Intents」で「Message Content Intent」を有効にする。/summarize が会話の本文を読むために要る。無効のままだと、Discord は bot に本文を空で返し、要約できない。
+9. 同じ画面で「Server Members Intent」も有効にする。Web ワークスペースが、サーバの参加者の検索とロールの確認に使う。
+10. 左のメニューの「OAuth2」を開き、「Client ID」（Application ID と同じ値）と「Client Secret」（「Reset Secret」で発行）を控える。Client ID は「4. リリース」で、Client Secret は「3. 公開鍵とトークンの設定」で使う。Client Secret は 1 度しか表示されない。チャット、ソースコード、ログに貼らない。リダイレクト URL は、リリースの後でないと URL が分からないので、「5. 受け口の URL の設定」で登録する。
 
 ## 2. AWS の初期設定
 
@@ -247,7 +253,7 @@ ECR リポジトリ、リリース用ロールを作る。管理者が最初に 
 
 ## 3. 公開鍵とトークンの設定
 
-bot トークンは worker が起動時に読む。**リリース（「4. リリース」）より前に行うこと。** 保存していないと worker が起動できず、すべてのコマンドが返信しない。
+bot トークンは worker が、クライアントシークレットは Web API（webapi）が起動時に読む。**リリース（「4. リリース」）より前に行うこと。** bot トークンを保存していないと worker が起動できず、すべてのコマンドが返信しない。クライアントシークレットを保存していないと Web API が起動できず、Web ワークスペースにログインできない。
 
 1. 「1. Discord アプリの作成」で控えた Public Key を、リポジトリのシークレット `DISCORD_PUBLIC_KEY` に入れる。
 
@@ -263,10 +269,30 @@ bot トークンは worker が起動時に読む。**リリース（「4. リリ
    ```
 
    シェルの履歴にトークンを残したくないときは、`--value` を入力プロンプトや環境変数から渡す。
+3. 「1. Discord アプリの作成」で控えた Client Secret を、SSM Parameter Store に SecureString で保存する。`--key-id` は付けない。
+
+   ```sh
+   aws ssm put-parameter \
+     --region ap-northeast-1 \
+     --name /discord-ai-assistant/oauth-client-secret \
+     --type SecureString \
+     --value '<Client Secret>'
+   ```
+
+   パラメータ名を変えるときは、CloudFormation のパラメータ `OAuthClientSecretParameterName` も同じ名前にする。
 
 ## 4. リリース
 
 タグの push で GitHub Actions の `Release` ワークフローが動く。テスト、イメージのビルドと ECR への push、change set の作成までを行う。スタックの更新はしない。change set は公式の `aws-actions/aws-cloudformation-github-deploy` で作る。スタックが無ければ CREATE、あれば UPDATE の change set になる。
+
+最初のリリースより前に、GitHub のリポジトリ変数（2-4 と同じ「Variables」タブ）に次を作る。リリースのワークフローが、CloudFormation のパラメータとして渡す。Discord の ID は、Discord の「ユーザー設定」→「詳細設定」で開発者モードを有効にし、サーバ名やロール名を右クリックして「ID をコピー」で取れる。
+
+| 変数名 | 値 | CloudFormation のパラメータ |
+|---|---|---|
+| `GUILD_ID` | Web ワークスペースの対象にする Discord サーバの ID | `GuildId` |
+| `STAFF_ROLE_ID` | 編集を許すロールの ID | `StaffRoleId` |
+| `OAUTH_CLIENT_ID` | 「1. Discord アプリの作成」で控えた Client ID | `OAuthClientId` |
+| `WORKSPACE_TABLE_NAME_OVERRIDE` | 任意。通常は未設定。データを復元したときだけ使う（「Web ワークスペースのデータの復元」） | `WorkspaceTableNameOverride` |
 
 1. タグを作って push する。
 
@@ -313,6 +339,17 @@ bot トークンは worker が起動時に読む。**リリース（「4. リリ
    - スタックが `ROLLBACK_COMPLETE` のとき: リリース用ロールにスタックの削除権限が無いため、失敗する。管理者が `aws cloudformation delete-stack --stack-name <スタック名>` でスタックを削除してから、新しいバージョンのタグでやり直す。
    - 初回の CREATE の change set を実行しないまま次のタグを push したとき: スタックが `REVIEW_IN_PROGRESS` のまま UPDATE の change set を作ろうとして失敗する。先の change set を実行するか、スタックを削除してからやり直す。
 
+Web ワークスペースの画面（SPA）は、コンテナイメージに入っており、change set の実行で S3 に配置される（CloudFormation のカスタムリソース `WebAssetsDeployment`）。SPA と Web API は同じ change set で同時に入れ替わるので、画面だけを別に配備する作業はない。
+
+Web 用のバケット（`WebBucket`）が置き換わる更新では、新しいバケットへ SPA が上がり直す。古いバケットは空にされないため、CloudFormation による削除は「空でない」で失敗し、バケットが残る（スタックは `UPDATE_COMPLETE` になる）。残った古いバケットは、中身を確かめてから手で消す。
+
+```sh
+aws s3 ls s3://<古いバケット名>/ --region ap-northeast-1
+aws s3 rb s3://<古いバケット名> --force --region ap-northeast-1
+```
+
+スタッフロールを変えるときは、GitHub の Variables `STAFF_ROLE_ID` を新しいロールの ID に変え、新しいバージョンのタグを push して change set を実行する。
+
 タグの push では、テストが通ると利用者向けの詳細ページ（`docs/`）も GitHub Pages に公開する。公開は AWS へのリリースとは独立に行う。公開だけをやり直すときは、GitHub の「Actions」→「Release」→「Run workflow」で対象のタグを選んで実行する（AWS へのリリースは行わない）。
 
 ## 5. 受け口の URL の設定
@@ -331,9 +368,27 @@ bot トークンは worker が起動時に読む。**リリース（「4. リリ
 3. 「Interactions Endpoint URL」の欄に、1 の URL を貼って保存する。Discord が署名つきの PING を送り、ingress が正しく応答すると保存できる。
 4. 保存に失敗したときは、`DISCORD_PUBLIC_KEY` の値（「3」）と、ingress のログ（CloudWatch Logs の `/aws/lambda/<スタック名>-ingress`）を確認する。
 
+### OAuth2 のリダイレクト URL の登録
+
+Web ワークスペースの URL は、最初のリリースの change set を実行して初めて分かる。このため、リダイレクト URL はここで登録する。登録するまでは、Web ワークスペースにログインできない。
+
+1. スタックの出力 `WebUrl` を取得する。
+
+   ```sh
+   aws cloudformation describe-stacks \
+     --region ap-northeast-1 \
+     --stack-name <スタック名> \
+     --query "Stacks[0].Outputs[?OutputKey=='WebUrl'].OutputValue" \
+     --output text
+   ```
+
+2. Discord Developer Portal で対象のアプリを開き、「OAuth2」を開く。
+3. 「Redirects」に、`WebUrl` の末尾へ `/api/auth/callback` を付けた URL（`https://<ドメイン>/api/auth/callback`）を追加して保存する。
+4. `WebUrl` をブラウザで開き、Discord でログインできることを確認する。ログインできるのは、「Server Members Intent」が有効で、`GUILD_ID` のサーバに参加している人だけ。
+
 ## 6. コマンドの登録
 
-`/translate`、`/ask`、`/image`、`/summarize`、`/summarize-voice`、`/record-start`、`/record-stop`、`/record-optout`、`/help` を Discord に登録する。ローカルでビルドしたイメージの中にある `/register` を使う。
+`/translate`、`/ask`、`/image`、`/summarize`、`/summarize-voice`、`/record-start`、`/record-stop`、`/record-optout`、`/page`、`/table`、`/help` を Discord に登録する。ローカルでビルドしたイメージの中にある `/register` を使う。
 
 1. デプロイ済みのリリースタグを checkout する。`vX.Y.Z` は「4. リリース」で push したタグ。登録されるのはビルドしたソースのコマンド定義なので、デプロイ済みと同じタグでビルドしないと、Discord の画面の選択肢と実際の動作がずれる。
 
@@ -427,6 +482,60 @@ bot トークンは worker が起動時に読む。**リリース（「4. リリ
 
 - 録音タスク（ECS Fargate）は、録音している間だけ動く。1 時間あたり約 0.02 USD（東京リージョン。0.25 vCPU と 0.5 GB で約 0.0154 USD、パブリック IPv4 が 0.005 USD）。録音していない間は、録音のための費用はかからない。
 - 文字起こしの費用は、話者ごとのトラックが録音の全長になるため、「録音の長さ × 話者の数」に比例し、費用の大半を占める（1 分あたり約 0.006 USD。例: 5 人 × 60 分 = 300 分で約 1.8 USD）。
+
+## Web ワークスペースのデータの復元
+
+Web ワークスペースのデータは、DynamoDB のテーブル `WorkspaceTable` にある。ポイントインタイムリカバリ（PITR）が有効で、過去 35 日以内の時点に戻せる。スタックを削除してもテーブルは残る（`DeletionPolicy: Retain`）。
+
+PITR の復元は、元のテーブルを書き換えず、新しいテーブルを作る。復元したテーブルには TTL と PITR が引き継がれないので、有効にし直してから、アプリを新しいテーブルへ切り替える。
+
+1. 元のテーブルの名前を調べる。GitHub の Variable `WORKSPACE_TABLE_NAME_OVERRIDE` が設定済みなら、その値が復元元のテーブル名になる（次のコマンドは、最初に作ったテーブルを返すため）。
+
+   ```sh
+   aws cloudformation describe-stack-resource \
+     --region ap-northeast-1 \
+     --stack-name <スタック名> \
+     --logical-resource-id WorkspaceTable \
+     --query 'StackResourceDetail.PhysicalResourceId' \
+     --output text
+   ```
+
+2. 戻したい時点を指定して、新しいテーブルに復元する。`<新しいテーブル名>` は、元のテーブルと違う名前にする。`--restore-date-time` は、現在から 35 日以内の時刻（UTC）にする。
+
+   ```sh
+   aws dynamodb restore-table-to-point-in-time \
+     --region ap-northeast-1 \
+     --source-table-name <元のテーブル名> \
+     --target-table-name <新しいテーブル名> \
+     --restore-date-time <YYYY-MM-DDThh:mm:ssZ>
+   ```
+
+3. テーブルが使える状態になるまで待つ。
+
+   ```sh
+   aws dynamodb wait table-exists \
+     --region ap-northeast-1 \
+     --table-name <新しいテーブル名>
+   ```
+
+4. TTL と PITR を有効にし直す。TTL の属性名は `ttl`。
+
+   ```sh
+   aws dynamodb update-time-to-live \
+     --region ap-northeast-1 \
+     --table-name <新しいテーブル名> \
+     --time-to-live-specification 'Enabled=true,AttributeName=ttl'
+
+   aws dynamodb update-continuous-backups \
+     --region ap-northeast-1 \
+     --table-name <新しいテーブル名> \
+     --point-in-time-recovery-specification 'PointInTimeRecoveryEnabled=true,RecoveryPeriodInDays=35'
+   ```
+
+5. GitHub の Variable `WORKSPACE_TABLE_NAME_OVERRIDE` に新しいテーブル名を設定し、新しいバージョンのタグでリリースをやり直す（「4. リリース」）。change set を実行すると、CloudFormation のパラメータ `WorkspaceTableNameOverride` に新しいテーブル名が渡り、アプリが新しいテーブルへ切り替わる。
+6. 更新が終わったら、Web ワークスペースを開いて内容を確かめる。
+
+以降のリリースでも、この Variable は新しいテーブル名のまま残す。未設定や空にすると、元のテーブルに戻る。Variable を空に戻すと、切り替え後に書き込んだ内容は見えなくなる（元のテーブルには無い）。元のテーブルは削除されずに残る。不要になったら、管理者が手で削除する。
 
 ## 開発
 

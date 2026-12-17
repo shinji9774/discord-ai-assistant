@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: "2010-09-09"
-Description: discord-ai-assistant のアプリ本体（ingress、worker、voicereporter、voicefailure、recordingfailure の Lambda 関数、Function URL、録音タスク、録音の一時的な置き場）
+Description: discord-ai-assistant のアプリ本体（ingress、worker、voicereporter、voicefailure、recordingfailure の Lambda 関数、Function URL、録音タスク、録音の一時的な置き場、Web ワークスペースの DynamoDB・Web API・CloudFront・SPA の配置）
 
 Parameters:
   ImageUri:
@@ -17,6 +17,40 @@ Parameters:
     Type: String
     Description: 共有ネットワーク（aws-network-base）のスタック名
     Default: aws-network-base
+  GuildId:
+    Type: String
+    Description: Web ワークスペースの対象の Discord サーバの ID
+    AllowedPattern: ^[0-9]+$
+    ConstraintDescription: 数字だけの Discord の ID を指定する（GitHub の Variable GUILD_ID が未設定か確認する）
+  StaffRoleId:
+    Type: String
+    Description: Web ワークスペースの編集を許すロールの ID
+    AllowedPattern: ^[0-9]+$
+    ConstraintDescription: 数字だけの Discord の ID を指定する（GitHub の Variable STAFF_ROLE_ID が未設定か確認する）
+  OAuthClientId:
+    Type: String
+    Description: Discord アプリのクライアント ID
+    AllowedPattern: ^[0-9]+$
+    ConstraintDescription: 数字だけの Discord の ID を指定する（GitHub の Variable OAUTH_CLIENT_ID が未設定か確認する）
+  OAuthClientSecretParameterName:
+    Type: String
+    Description: Discord アプリのクライアントシークレットを入れた SSM の SecureString のパラメータ名
+    Default: /discord-ai-assistant/oauth-client-secret
+    AllowedPattern: ^/.+
+  WorkspaceTableNameOverride:
+    Type: String
+    Description: 復元したテーブルへ切り替えるときだけ、そのテーブル名を指定する（空なら WorkspaceTable を使う）
+    Default: ""
+
+Mappings:
+  # SPA の全ファイル（数十件、数 MB）の送信と無効化に足りる時間とメモリ（webdeploy は期限の 10 秒前に作業を打ち切る）
+  WebDeployLimits:
+    Default:
+      TimeoutSeconds: 300
+      MemoryMb: 512
+
+Conditions:
+  UseTableOverride: !Not [!Equals [!Ref WorkspaceTableNameOverride, ""]]
 
 Resources:
   IngressLogGroup:
@@ -53,6 +87,18 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: !Sub /aws/lambda/${AWS::StackName}-recordingfailure
+      RetentionInDays: 30
+
+  WebApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-webapi
+      RetentionInDays: 30
+
+  WebDeployLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-webdeploy
       RetentionInDays: 30
 
   # /summarize-voice の音声と途中結果の一時的な置き場。公開しない。バケットポリシーとバージョニングは使わない
@@ -140,6 +186,21 @@ Resources:
                 Effect: Allow
                 Action: ssm:GetParameter
                 Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${BotTokenParameterName}
+              - Sid: AccessWorkspaceTable
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Query
+                  - dynamodb:ConditionCheckItem
+                Resource: !If
+                  - UseTableOverride
+                  - - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${WorkspaceTableNameOverride}
+                    - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${WorkspaceTableNameOverride}/index/*
+                  - - !GetAtt WorkspaceTable.Arn
+                    - !Sub ${WorkspaceTable.Arn}/index/*
               # 音声とマニフェストを置き、失敗時に消す。Transcribe は worker の権限で音声を読み、結果を書く
               - Sid: StoreVoiceData
                 Effect: Allow
@@ -371,6 +432,92 @@ Resources:
                 Action: ssm:GetParameter
                 Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${BotTokenParameterName}
 
+  # 循環参照を避けるため、WebBaseUrlParameter の名前は ARN と環境変数に文字列で書く（ディストリビューションを参照しない）
+  WebApiRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: sts:AssumeRole
+            Principal:
+              Service: lambda.amazonaws.com
+      Policies:
+        - PolicyName: webapi
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: WriteOwnLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt WebApiLogGroup.Arn
+              - Sid: AccessWorkspaceTable
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Query
+                  - dynamodb:ConditionCheckItem
+                Resource: !If
+                  - UseTableOverride
+                  - - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${WorkspaceTableNameOverride}
+                    - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${WorkspaceTableNameOverride}/index/*
+                  - - !GetAtt WorkspaceTable.Arn
+                    - !Sub ${WorkspaceTable.Arn}/index/*
+              - Sid: ReadBotToken
+                Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${BotTokenParameterName}
+              - Sid: ReadOAuthClientSecret
+                Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${OAuthClientSecretParameterName}
+              - Sid: ReadWebBaseUrl
+                Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/discord-ai-assistant/web-base-url
+
+  WebDeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Action: sts:AssumeRole
+            Principal:
+              Service: lambda.amazonaws.com
+      Policies:
+        - PolicyName: webdeploy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: WriteOwnLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt WebDeployLogGroup.Arn
+              - Sid: StoreWebAssets
+                Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:DeleteObject
+                Resource: !Sub ${WebBucket.Arn}/*
+              - Sid: ListWebAssets
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt WebBucket.Arn
+              - Sid: InvalidateWebDistribution
+                Effect: Allow
+                Action: cloudfront:CreateInvalidation
+                Resource: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${WebDistribution}
+
   IngressFunction:
     Type: AWS::Lambda::Function
     DependsOn: IngressLogGroup
@@ -417,6 +564,10 @@ Resources:
           RECORDER_TASK_DEFINITION_ARN: !Ref RecorderTaskDefinition
           RECORDER_SUBNET_IDS: !Join [",", [!Ref RecorderSubnetA, !Ref RecorderSubnetB]]
           RECORDER_SECURITY_GROUP_ID: !Ref RecorderSecurityGroup
+          WORKSPACE_TABLE_NAME: !If [UseTableOverride, !Ref WorkspaceTableNameOverride, !Ref WorkspaceTable]
+          WEB_BASE_URL: !Sub https://${WebDistribution.DomainName}
+          GUILD_ID: !Ref GuildId
+          STAFF_ROLE_ID: !Ref StaffRoleId
 
   # 非同期呼び出しの再試行を止める（同じコマンドを二重に実行しない）
   WorkerEventInvokeConfig:
@@ -642,6 +793,233 @@ Resources:
       Principal: events.amazonaws.com
       SourceArn: !GetAtt RecorderStoppedRule.Arn
 
+  # Web ワークスペースの単一テーブル。物理モデルは design.md、キーと GSI1 は test/dynamodblocal と同じにする
+  WorkspaceTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: INCLUDE
+            NonKeyAttributes: [title, name, order, embeddedTableIds, deletedAt, deletedBy, ttl]
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+        RecoveryPeriodInDays: 35
+
+  # SPA の置き場。公開しない（CloudFront からだけ OAC で読む）
+  WebBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  WebBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudFrontRead
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub ${WebBucket.Arn}/*
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${WebDistribution}
+
+  WebOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub ${AWS::StackName}-web-s3
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  WebApiOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub ${AWS::StackName}-web-api
+        OriginAccessControlOriginType: lambda
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # 拡張子のないパス（SPA のルート）を /index.html に書き換える
+  SpaRewriteFunction:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub ${AWS::StackName}-spa-rewrite
+      AutoPublish: true
+      FunctionConfig:
+        Comment: 拡張子のないパスを /index.html に書き換える
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var request = event.request;
+          var lastSegment = request.uri.split('/').pop();
+          if (lastSegment.indexOf('.') === -1) {
+            request.uri = '/index.html';
+          }
+          return request;
+        }
+
+  # CloudFront のマネージドポリシー: CachingOptimized、CachingDisabled、AllViewerExceptHostHeader、SecurityHeadersPolicy
+  WebDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        HttpVersion: http2and3
+        DefaultRootObject: index.html
+        Origins:
+          - Id: web-assets
+            DomainName: !GetAtt WebBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt WebOriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+          - Id: web-api
+            DomainName: !Select [2, !Split ["/", !GetAtt WebApiFunctionUrl.FunctionUrl]]
+            OriginAccessControlId: !GetAtt WebApiOriginAccessControl.Id
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+        DefaultCacheBehavior:
+          TargetOriginId: web-assets
+          ViewerProtocolPolicy: redirect-to-https
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+          ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt SpaRewriteFunction.FunctionARN
+        CacheBehaviors:
+          - PathPattern: /api/*
+            TargetOriginId: web-api
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+            ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03
+
+  # 値は固定の文字列。Web API の環境変数とロールも同じ文字列で参照し、ディストリビューションへの参照を持たせない
+  WebBaseUrlParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /discord-ai-assistant/web-base-url
+      Type: String
+      Value: !Sub https://${WebDistribution.DomainName}
+
+  WebApiFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: WebApiLogGroup
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-webapi
+      PackageType: Image
+      Code:
+        ImageUri: !Ref ImageUri
+      ImageConfig:
+        EntryPoint: ["/webapi"]
+      Architectures: [x86_64]
+      Timeout: 30
+      MemorySize: 256
+      Role: !GetAtt WebApiRole.Arn
+      Environment:
+        Variables:
+          WORKSPACE_TABLE_NAME: !If [UseTableOverride, !Ref WorkspaceTableNameOverride, !Ref WorkspaceTable]
+          GUILD_ID: !Ref GuildId
+          STAFF_ROLE_ID: !Ref StaffRoleId
+          OAUTH_CLIENT_ID: !Ref OAuthClientId
+          OAUTH_CLIENT_SECRET_PARAMETER: !Ref OAuthClientSecretParameterName
+          BOT_TOKEN_PARAMETER: !Ref BotTokenParameterName
+          WEB_BASE_URL_PARAMETER: /discord-ai-assistant/web-base-url
+
+  WebApiFunctionUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt WebApiFunction.Arn
+      AuthType: AWS_IAM
+
+  # CloudFront の OAC が Function URL を呼ぶには、2 つの権限がそろう必要がある
+  WebApiInvokeFunctionUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref WebApiFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: cloudfront.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${WebDistribution}
+      FunctionUrlAuthType: AWS_IAM
+
+  WebApiInvokeFunctionPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref WebApiFunction
+      Action: lambda:InvokeFunction
+      Principal: cloudfront.amazonaws.com
+      SourceArn: !Sub arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${WebDistribution}
+      InvokedViaFunctionUrl: true
+
+  WebDeployFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: WebDeployLogGroup
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-webdeploy
+      PackageType: Image
+      Code:
+        ImageUri: !Ref ImageUri
+      ImageConfig:
+        EntryPoint: ["/webdeploy"]
+      Architectures: [x86_64]
+      Timeout: !FindInMap [WebDeployLimits, Default, TimeoutSeconds]
+      MemorySize: !FindInMap [WebDeployLimits, Default, MemoryMb]
+      Role: !GetAtt WebDeployRole.Arn
+      Environment:
+        Variables:
+          WEB_BUCKET_NAME: !Ref WebBucket
+          WEB_DISTRIBUTION_ID: !Ref WebDistribution
+          WEB_ROOT: /web
+
+  # ImageUri が変わるたびに Update が走り、イメージの /web をバケットへ上げて /index.html を無効化する
+  # BucketName は、バケットの置き換え時にも Update を走らせて新しいバケットへ上げるために渡す。
+  # 置き換え後の古いバケットは、新しいバケットを誤って空にしないよう空にしない。そのため削除は失敗して残る。README の「リリース」を参照
+  WebAssetsDeployment:
+    Type: Custom::WebAssets
+    DependsOn: WebBucketPolicy
+    Properties:
+      ServiceToken: !GetAtt WebDeployFunction.Arn
+      ImageUri: !Ref ImageUri
+      BucketName: !Ref WebBucket
+
   IngressFunctionUrl:
     Type: AWS::Lambda::Url
     Properties:
@@ -669,3 +1047,6 @@ Outputs:
   FunctionUrl:
     Description: Discord の Interactions Endpoint URL に設定する URL
     Value: !GetAtt IngressFunctionUrl.FunctionUrl
+  WebUrl:
+    Description: Web ワークスペースの URL（Discord アプリのリダイレクト URL は、この URL の /api/auth/callback）
+    Value: !Sub https://${WebDistribution.DomainName}

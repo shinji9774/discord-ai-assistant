@@ -53,7 +53,7 @@ GO_RUN = $(DOCKER_GO_RUN)
 GO_RUN_DEPS = docker-cache-volume
 endif
 
-.PHONY: help vet test image image-it test-it it docker-cache-volume register check-devcontainer-go test-review-comment
+.PHONY: help vet test web-install web-test web-build image image-it test-it it docker-cache-volume register check-devcontainer-go test-review-comment
 
 .DEFAULT_GOAL := help
 help:
@@ -66,8 +66,18 @@ lint: $(GO_RUN_DEPS) ## Lint CloudFormation templates and GitHub workflows
 	docker run --rm -e UV_PROJECT_ENVIRONMENT=/tmp/venv -e UV_PYTHON_DOWNLOADS=never -v "$(CURDIR)":/work -w /work $(UV_IMAGE) uv run --locked cfn-lint cfn/*.yaml
 	$(GO_RUN) go run github.com/rhysd/actionlint/cmd/actionlint@$(ACTIONLINT_VERSION) .github/workflows/*.yml
 
-test: $(GO_RUN_DEPS) ## Run go test
+test: $(GO_RUN_DEPS) ## Run go test and web test
 	$(GO_RUN) go test -v ./...
+	$(MAKE) web-test
+
+web-install: ## Install web dependencies
+	cd web && npm ci
+
+web-test: ## Run web test
+	cd web && npm test
+
+web-build: ## Build web
+	cd web && npm run build
 
 image-register: ## Build docker image for register
 	docker build --target register -t $(REGISTER_IMAGE) .

@@ -38,11 +38,21 @@ const (
 		`"app_permissions":"66560","member":{"permissions":"65536"},` +
 		`"data":{"name":"summarize","options":[{"name":"since","type":3,"value":"2026-11-18"}]}}`
 
+	// ボタン（custom_id は workspace:run:abc）を押した component interaction。
+	componentBody = `{"type":3,"id":"1400000000000000001","application_id":"app1","token":"tok1","guild_id":"1500000000000000001","channel_id":"ch1",` +
+		`"member":{"user":{"id":"1600000000000000001"},"roles":["1700000000000000001"]},` +
+		`"data":{"custom_id":"workspace:run:abc","component_type":2}}`
+
 	helpCommandBody = `{"type":2,"application_id":"app1","token":"tok1","channel_id":"ch1","data":{"name":"help"}}`
 
 	// 依頼 ID・サーバ・実行者・チャンネルの種類（2 はボイスチャンネル）を持つ interaction。
 	contextCommandBody = `{"type":2,"id":"1400000000000000001","application_id":"app1","token":"tok1","guild_id":"1500000000000000001",` +
 		`"channel_id":"ch1","channel":{"id":"ch1","type":2},"member":{"user":{"id":"1600000000000000001"}},` +
+		`"data":{"name":"translate","options":[{"name":"text","type":3,"value":"Hello"}]}}`
+
+	// 実行者がロールを 2 つ持つサーバ上のコマンド。
+	rolesCommandBody = `{"type":2,"application_id":"app1","token":"tok1","channel_id":"ch1",` +
+		`"member":{"user":{"id":"1600000000000000001"},"roles":["1700000000000000001","1700000000000000002"]},` +
 		`"data":{"name":"translate","options":[{"name":"text","type":3,"value":"Hello"}]}}`
 
 	// 入力に秘密を含むコマンド。visibility の指定は無い。
@@ -309,14 +319,14 @@ func TestHandle_Base64EncodedBody_VerifiesDecodedBody(t *testing.T) {
 // 内容: 400 が返り、type の値を Warn で記録する。
 func TestHandle_UnsupportedInteractionType_Returns400(t *testing.T) {
 	handler, privateKey, logs := newLoggedHandler(t, &recordingInvoker{})
-	req := signedRequest(t, privateKey, `{"type":3}`)
+	req := signedRequest(t, privateKey, `{"type":4}`)
 
 	got, _ := handler.Handle(context.Background(), req)
 
 	want := events.LambdaFunctionURLResponse{StatusCode: http.StatusBadRequest, Body: "unsupported interaction type"}
 	assertResponse(t, got, want)
 	assertLogRecords(t, logs, []map[string]any{
-		{"level": "WARN", "msg": "unsupported interaction type", "type": float64(3)},
+		{"level": "WARN", "msg": "unsupported interaction type", "type": float64(4)},
 	})
 }
 
@@ -442,6 +452,29 @@ func TestHandle_CommandWithRequestContext_PassesContextToWorker(t *testing.T) {
 	}
 }
 
+// 条件: member.roles に 2 つのロール ID を持つサーバ上の interaction。
+// 内容: 2 つのロール ID が順序どおり Invocation の MemberRoleIDs に入って worker に渡る。
+func TestHandle_GuildCommandWithRoles_PassesMemberRoleIDs(t *testing.T) {
+	invoker := &recordingInvoker{}
+	handler, privateKey := newHandler(t, invoker)
+	req := signedRequest(t, privateKey, rolesCommandBody)
+
+	_, _ = handler.Handle(context.Background(), req)
+
+	wantInvocations := []command.Invocation{{
+		ApplicationID:    "app1",
+		InteractionToken: "tok1",
+		ChannelID:        "ch1",
+		CommandName:      "translate",
+		Options:          map[string]string{"text": "Hello"},
+		UserID:           "1600000000000000001",
+		MemberRoleIDs:    []string{"1700000000000000001", "1700000000000000002"},
+	}}
+	if recorded := invoker.recorded(); !reflect.DeepEqual(recorded, wantInvocations) {
+		t.Errorf("invocations = %+v, want %+v", recorded, wantInvocations)
+	}
+}
+
 // 条件: 入力に秘密を含むコマンド（visibility の指定なし）。
 // 内容: 200 で flags 64 付きの {"type":5} が返り、worker に Invocation が 1 件渡される（1.2）。
 func TestHandle_SecretInputCommand_ReturnsEphemeralDeferred(t *testing.T) {
@@ -470,4 +503,31 @@ func TestHandle_SecretInputCommandWorkerInvokeFails_ReturnsEphemeralFailureWitho
 	assertLogRecords(t, logs, []map[string]any{
 		{"level": "ERROR", "msg": "worker invoke failed", "command": "summarize-voice", "error": "boom"},
 	})
+}
+
+// 条件: command 名 workspace、custom_id が workspace:run:abc のボタン操作（type 3）。
+// 内容: {"type":6} が返り、CommandName が workspace、ComponentCustomID が workspace:run:abc の Invocation（実行者とロール付き）が worker に 1 件渡る。
+func TestHandle_ComponentInteraction_ReturnsType6AndInvokesWorker(t *testing.T) {
+	invoker := &recordingInvoker{}
+	handler, privateKey := newHandler(t, invoker)
+	req := signedRequest(t, privateKey, componentBody)
+
+	got, _ := handler.Handle(context.Background(), req)
+
+	assertResponse(t, got, jsonResponse(http.StatusOK, `{"type":6}`))
+	wantInvocations := []command.Invocation{{
+		ApplicationID:     "app1",
+		InteractionToken:  "tok1",
+		ChannelID:         "ch1",
+		CommandName:       "workspace",
+		Options:           map[string]string{},
+		InteractionID:     "1400000000000000001",
+		GuildID:           "1500000000000000001",
+		UserID:            "1600000000000000001",
+		MemberRoleIDs:     []string{"1700000000000000001"},
+		ComponentCustomID: "workspace:run:abc",
+	}}
+	if recorded := invoker.recorded(); !reflect.DeepEqual(recorded, wantInvocations) {
+		t.Errorf("invocations = %+v, want %+v", recorded, wantInvocations)
+	}
 }

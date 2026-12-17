@@ -53,7 +53,26 @@ func (r *DiscordResponder) Respond(ctx context.Context, inv command.Invocation, 
 
 func buildMessageUpdate(result command.Result) discord.MessageUpdate {
 	layout := layoutMessage(noMention, result)
-	return discord.NewMessageUpdate().WithContent(layout.content).WithFiles(layout.files...).WithAllowedMentions(&noAllowedMentions)
+	return discord.NewMessageUpdate().WithContent(layout.content).WithFiles(layout.files...).WithAllowedMentions(&noAllowedMentions).WithComponents(buildComponents(result.Buttons)...)
+}
+
+// buildComponents は、ボタンを 1 つの action row にする。ボタンが無ければ空を返し、前のボタンを外す。
+func buildComponents(buttons []command.Button) []discord.LayoutComponent {
+	if len(buttons) == 0 {
+		return []discord.LayoutComponent{}
+	}
+	interactive := make([]discord.InteractiveComponent, 0, len(buttons))
+	for _, b := range buttons {
+		interactive = append(interactive, buildButton(b))
+	}
+	return []discord.LayoutComponent{discord.NewActionRow(interactive...)}
+}
+
+func buildButton(b command.Button) discord.ButtonComponent {
+	if b.Style == command.ButtonSecondary {
+		return discord.NewSecondaryButton(b.Label, b.CustomID)
+	}
+	return discord.NewPrimaryButton(b.Label, b.CustomID)
 }
 
 // rejectedError は、既存の文面を変えずに ErrPostRejected を見分けられるようにする。

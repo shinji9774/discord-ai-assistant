@@ -51,6 +51,7 @@ type Response struct {
 	Token         string
 	Content       string
 	Files         map[string]string // ファイル名 → 中身。添付が無ければ空の map
+	Components    []map[string]any  // 送られた components（JSON のまま）。無いか空なら nil
 }
 
 // ChannelMessage はチャンネルへの投稿（POST .../channels/{id}/messages）。
@@ -107,7 +108,8 @@ type nicknamePayload struct {
 
 // messagePayload は、送られたメッセージの JSON のうち fake が記録する項目。
 type messagePayload struct {
-	Content         string `json:"content"`
+	Content         string           `json:"content"`
+	Components      []map[string]any `json:"components"`
 	AllowedMentions struct {
 		Users []string `json:"users"`
 	} `json:"allowed_mentions"`
@@ -236,6 +238,9 @@ func (s *Server) serveResponseUpdate(w http.ResponseWriter, r *http.Request, seg
 		return
 	}
 	resp := Response{ApplicationID: segments[n-4], Token: segments[n-3], Content: payload.Content, Files: files}
+	if len(payload.Components) > 0 {
+		resp.Components = payload.Components
+	}
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -538,13 +543,18 @@ func (s *Server) RejectHistory(channelID string, status, code int) {
 
 // AddJSON は、以後 GET {path} に v の JSON を返させる。path は /api/v10 を除いた形で、クエリは見ない。
 func (s *Server) AddJSON(path string, v any) {
+	s.AddJSONFor(http.MethodGet, path, v)
+}
+
+// AddJSONFor は、以後 {method} {path} に v の JSON を返させる。path は /api/v10 を除いた形で、クエリと本文は見ない。
+func (s *Server) AddJSONFor(method, path string, v any) {
 	body, err := json.Marshal(v)
 	if err != nil {
 		panic("discordfake: encode registered JSON: " + err.Error())
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.registered[routeKey(http.MethodGet, path)] = string(body)
+	s.registered[routeKey(method, path)] = string(body)
 }
 
 // RejectPath は、以後 {method} {path} を status と Discord のエラーコード code で拒ませる。AddJSON と表示名の変更より優先する。

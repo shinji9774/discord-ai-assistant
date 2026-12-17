@@ -19,13 +19,15 @@ type Invocation struct {
 	ChannelID         string                `json:"channel_id"` // コマンドが実行されたチャンネル
 	CommandName       string                `json:"command_name"`
 	Options           map[string]string     `json:"options"`
-	Attachments       map[string]Attachment `json:"attachments,omitempty"`        // key は添付ファイル型のオプション名
-	AppPermissions    discord.Permissions   `json:"app_permissions,omitempty"`    // 実行元チャンネルでの bot の権限
-	MemberPermissions discord.Permissions   `json:"member_permissions,omitempty"` // 実行元チャンネルでの実行者の権限
-	InteractionID     string                `json:"interaction_id,omitempty"`     // 依頼 ID に使う
-	GuildID           string                `json:"guild_id,omitempty"`           // 実行したサーバ
-	UserID            string                `json:"user_id,omitempty"`            // 実行者
-	ChannelType       discord.ChannelType   `json:"channel_type,omitempty"`       // 実行したチャンネルの種類
+	Attachments       map[string]Attachment `json:"attachments,omitempty"`         // key は添付ファイル型のオプション名
+	AppPermissions    discord.Permissions   `json:"app_permissions,omitempty"`     // 実行元チャンネルでの bot の権限
+	MemberPermissions discord.Permissions   `json:"member_permissions,omitempty"`  // 実行元チャンネルでの実行者の権限
+	InteractionID     string                `json:"interaction_id,omitempty"`      // 依頼 ID に使う
+	GuildID           string                `json:"guild_id,omitempty"`            // 実行したサーバ
+	UserID            string                `json:"user_id,omitempty"`             // 実行者
+	ChannelType       discord.ChannelType   `json:"channel_type,omitempty"`        // 実行したチャンネルの種類
+	MemberRoleIDs     []string              `json:"member_role_ids,omitempty"`     // 実行者がサーバで持つロールの ID（DM では空）
+	ComponentCustomID string                `json:"component_custom_id,omitempty"` // ボタン操作のときだけ入る
 }
 
 // Attachment は利用者が添付したファイルの情報。中身は URL から取得する。
@@ -45,6 +47,23 @@ type Result struct {
 	Confidential bool // 真なら、worker は失敗ログに Text を出さない
 
 	Guidance *Guidance // 非 nil なら、処理を終えた理由が案内だった（失敗ではない）。worker が理由をログに出す
+
+	Buttons []Button // 応答に付けるボタン。空なら、前のボタンを外す
+}
+
+// ButtonStyle はボタンの見た目。
+type ButtonStyle int
+
+const (
+	ButtonPrimary ButtonStyle = iota
+	ButtonSecondary
+)
+
+// Button は応答に付けるボタン 1 つ。CustomID は「コマンド名:...」の形にし、押されると ingress がコマンド名を取り出す。
+type Button struct {
+	Label    string
+	CustomID string
+	Style    ButtonStyle
 }
 
 // Guidance は、コマンドが利用者への案内で処理を終えた理由。worker が診断のためにログへ出す。
@@ -77,6 +96,11 @@ type File struct {
 type Command interface {
 	Definition() discord.SlashCommandCreate
 	Execute(ctx context.Context, inv Invocation) (Result, error)
+}
+
+// ComponentHandler は、ボタン操作を扱うコマンドが実装する。
+type ComponentHandler interface {
+	HandleComponent(ctx context.Context, inv Invocation) (Result, error)
 }
 
 // SecretInput は、入力に秘密を含むコマンドが実装する。

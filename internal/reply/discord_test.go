@@ -1,7 +1,10 @@
 package reply_test
 
 import (
+	"bytes"
 	"context"
+	"io"
+	"net/http"
 	"net/http/httptest"
 	"reflect"
 	"strings"
@@ -110,5 +113,52 @@ func TestRespond_DiscordFails_ReturnsStatusCodeAndMessageWithoutToken(t *testing
 	want := "discord rejected the response update: status 500, code 0: rejected by fake"
 	if err == nil || err.Error() != want {
 		t.Errorf("Respond() error = %v, want %q", err, want)
+	}
+}
+
+// 条件: Buttons が 2 つ（Primary の「実行」と Secondary の「やめる」）ある結果。
+// 内容: 応答の components に、2 つのボタンを持つ action row（type 1）が 1 つ入る。style は Primary が 1、Secondary が 2。
+func TestRespond_WithButtons_SendsActionRow(t *testing.T) {
+	responder, fake := newResponder(t)
+	result := command.Result{Text: "変更します", Buttons: []command.Button{
+		{Label: "実行", CustomID: "workspace:run:abc", Style: command.ButtonPrimary},
+		{Label: "やめる", CustomID: "workspace:cancel:abc", Style: command.ButtonSecondary},
+	}}
+
+	err := responder.Respond(context.Background(), inv, result)
+
+	if err != nil {
+		t.Fatalf("Respond() error = %v", err)
+	}
+	wantComponents := []map[string]any{{
+		"type": float64(1),
+		"components": []any{
+			map[string]any{"type": float64(2), "style": float64(1), "label": "実行", "custom_id": "workspace:run:abc"},
+			map[string]any{"type": float64(2), "style": float64(2), "label": "やめる", "custom_id": "workspace:cancel:abc"},
+		},
+	}}
+	assertResponses(t, fake, []discordfake.Response{{ApplicationID: "123456789012345678", Token: "tok1", Content: "変更します", Files: map[string]string{}, Components: wantComponents}})
+}
+
+// 条件: Buttons が無い結果。
+// 内容: 前のボタンを外すため、送る JSON に空の components（[]）が入る。
+func TestRespond_NoButtons_SendsEmptyComponents(t *testing.T) {
+	fake := discordfake.New()
+	var sent []byte
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		sent, _ = io.ReadAll(r.Body)
+		r.Body = io.NopCloser(bytes.NewReader(sent))
+		fake.ServeHTTP(w, r)
+	}))
+	t.Cleanup(srv.Close)
+	responder := reply.NewDiscordResponder(srv.URL)
+
+	err := responder.Respond(context.Background(), inv, command.Result{Text: "完了"})
+
+	if err != nil {
+		t.Fatalf("Respond() error = %v", err)
+	}
+	if !strings.Contains(string(sent), `"components":[]`) {
+		t.Errorf("sent body = %s, want it to contain %q", sent, `"components":[]`)
 	}
 }
