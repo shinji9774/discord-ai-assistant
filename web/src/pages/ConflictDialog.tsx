@@ -19,7 +19,7 @@ interface Props {
 export function ConflictDialog(props: Props): React.JSX.Element {
   const editor = useCreateBlockNote({ schema: editorSchema, initialContent: initialBlocks(props.latest.content) });
   return (
-    <div role="dialog" aria-label={TEXT_CONFLICT_TITLE}>
+    <div role="dialog" className="dialog" aria-label={TEXT_CONFLICT_TITLE}>
       <h2>{TEXT_CONFLICT_TITLE}</h2>
       <p>{TEXT_CONFLICT_GUIDE}</p>
       <button type="button" onClick={props.copyMine}>
@@ -28,7 +28,7 @@ export function ConflictDialog(props: Props): React.JSX.Element {
       <h3>{TEXT_LATEST_HEADING}</h3>
       <p>{props.latest.title}</p>
       <BlockNoteView editor={editor} editable={false} />
-      <button type="button" onClick={props.onClose}>
+      <button type="button" className="button-primary" onClick={props.onClose}>
         {TEXT_CLOSE}
       </button>
     </div>

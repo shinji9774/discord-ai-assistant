@@ -6,6 +6,7 @@ import { classifyFailure } from "./failure";
 import { problemNotices, splitResults } from "./grid/problemNotices";
 import type { UseTable } from "./useTable";
 import { TEXT_ACTION_FAILED } from "../text";
+import "./RowDetail.css";
 
 const TEXT_DIALOG = "行の詳細";
 const TEXT_CLOSE = "閉じる";
@@ -36,7 +37,7 @@ function RowDetailField({ column, row, readOnly, onCommit }: FieldProps): React.
     setDraft(null);
   };
   return (
-    <label>
+    <label className="row-detail-field">
       {column.name}
       <input value={draft ?? text} readOnly={readOnly} onChange={(event) => setDraft(event.target.value)} onBlur={() => void commit()} />
     </label>
@@ -63,7 +64,7 @@ export function RowDetail({ table, row, columns, canEdit, onPermissionLost, onCl
   };
 
   return (
-    <div role="dialog" aria-label={TEXT_DIALOG}>
+    <div role="dialog" className="dialog row-detail" aria-label={TEXT_DIALOG}>
       {notices.map((notice) => (
         <p key={notice} role="alert">
           {notice}
@@ -72,9 +73,11 @@ export function RowDetail({ table, row, columns, canEdit, onPermissionLost, onCl
       {columns.map((column) => (
         <RowDetailField key={column.id} column={column} row={row} readOnly={!canEdit || column.type === "person"} onCommit={commit} />
       ))}
-      <button type="button" onClick={onClose}>
-        {TEXT_CLOSE}
-      </button>
+      <div className="row-detail-actions">
+        <button type="button" onClick={onClose}>
+          {TEXT_CLOSE}
+        </button>
+      </div>
     </div>
   );
 }

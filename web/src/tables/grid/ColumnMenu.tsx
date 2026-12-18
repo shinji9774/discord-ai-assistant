@@ -31,7 +31,7 @@ export function ColumnMenu(props: Props): React.JSX.Element {
   const [type, setType] = useState<ColumnType>(column?.type ?? "text");
 
   return (
-    <div role="dialog" aria-label={column === null ? TEXT_ADD : column.name}>
+    <div role="dialog" className="dialog" aria-label={column === null ? TEXT_ADD : column.name}>
       <input aria-label={TEXT_NAME_LABEL} value={name} onChange={(event) => setName(event.target.value)} />
       <select aria-label={TEXT_TYPE_LABEL} value={type} onChange={(event) => setType(event.target.value as ColumnType)}>
         {COLUMN_TYPES.map((t) => (

@@ -7,7 +7,7 @@ import { useCanEdit } from "../auth/useMe";
 import { classifyFailure } from "./failure";
 import { tableListQueryKey, useTableList } from "./tableList";
 import { tableQueryKey } from "./useTable";
-import { TEXT_ACTION_FAILED, TEXT_LOADING, TEXT_LOAD_ERROR, TEXT_PERMISSION_LOST, titleOrUntitled } from "../text";
+import { TEXT_ACTION_FAILED, TEXT_LOADING, TEXT_LOAD_ERROR, TEXT_NAV_TABLES, TEXT_PERMISSION_LOST, titleOrUntitled } from "../text";
 
 const TEXT_NEW_TABLE_NAME_LABEL = "新しい表の名前";
 const TEXT_NEW_TABLE = "表を作成";
@@ -53,10 +53,10 @@ function PlacementsSummary(props: { placements: PageSummary[] }): React.JSX.Elem
 
 function TableRow(props: RowProps): React.JSX.Element {
   return (
-    <li>
-      <Link to={`/tables/${props.table.id}`}>{props.table.name}</Link>
+    <li className="item-row">
+      <Link className="item-row-main" to={`/tables/${props.table.id}`}>{props.table.name}</Link>
       {props.canEdit && props.confirming === null && (
-        <button type="button" onClick={props.onAskDelete}>
+        <button type="button" className="item-row-action button-danger" onClick={props.onAskDelete}>
           {TEXT_DELETE}
         </button>
       )}
@@ -64,7 +64,7 @@ function TableRow(props: RowProps): React.JSX.Element {
         <span role="alertdialog" aria-label={TEXT_DELETE_CONFIRM}>
           <span>{TEXT_DELETE_CONFIRM}</span>
           <PlacementsSummary placements={props.confirming.placements} />
-          <button type="button" onClick={props.onDelete}>
+          <button type="button" className="button-danger" onClick={props.onDelete}>
             {TEXT_DELETE_EXECUTE}
           </button>
           <button type="button" onClick={props.onCancelDelete}>
@@ -135,8 +135,12 @@ export function TablesPage(): React.JSX.Element {
 
   return (
     <main>
+      <div className="page-header">
+        <h1>{TEXT_NAV_TABLES}</h1>
+      </div>
       {canEdit && (
         <form
+          className="toolbar"
           onSubmit={(e) => {
             e.preventDefault();
             create.mutate(trimmedName);
@@ -146,14 +150,14 @@ export function TablesPage(): React.JSX.Element {
             {TEXT_NEW_TABLE_NAME_LABEL}
             <input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} />
           </label>
-          <button type="submit" disabled={trimmedName === ""}>
+          <button type="submit" className="button-primary" disabled={trimmedName === ""}>
             {TEXT_NEW_TABLE}
           </button>
         </form>
       )}
       {permissionLost && <p role="alert">{TEXT_PERMISSION_LOST}</p>}
       {actionFailed && <p role="alert">{TEXT_ACTION_FAILED}</p>}
-      <ul>
+      <ul className="item-list">
         {tablesQuery.data.map((table) => (
           <TableRow
             key={table.id}

@@ -13,6 +13,7 @@ import { visibleColumnsOf } from "./visibleColumns";
 import { useViewMutations } from "./viewMutations";
 import { applyView } from "./viewQuery";
 import { ViewSettings } from "./ViewSettings";
+import "./TableViews.css";
 import { TEXT_ACTION_FAILED, TEXT_LOADING, TEXT_LOAD_ERROR, TEXT_PERMISSION_LOST } from "../text";
 
 const TEXT_ADD_VIEW = "ビューを追加";
@@ -20,6 +21,26 @@ const TEXT_VIEW_SETTINGS = "ビューの設定";
 const TEXT_NEW_VIEW_NAME = "新しいビュー";
 const TEXT_OPEN_TABLE = "表を開く";
 const TABLE_PAGE_PATH = "/tables";
+const TAB_ICON_SIZE_PX = 14;
+
+function TableIcon(): React.JSX.Element {
+  return (
+    <svg
+      className="view-tab-icon"
+      width={TAB_ICON_SIZE_PX}
+      height={TAB_ICON_SIZE_PX}
+      viewBox="0 0 14 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <rect x="1.5" y="2.5" width="11" height="9" rx="2" />
+      <path d="M1.5 6h11M5.5 2.5v9" />
+    </svg>
+  );
+}
 
 // ビューが 1 つも無い表は、絞り込みも並べ替えも無い表形式で全列を出す。
 const NO_VIEW_QUERY = { filters: [], sorts: [] };
@@ -83,21 +104,22 @@ function TableViewsBody({ table, views, columns, rows, inTrash }: BodyProps): Re
     });
 
   return (
-    <div>
+    <div className="table-views-body">
       {notice !== null && <p role="alert">{notice}</p>}
-      <div role="tablist">
+      <div role="tablist" className="view-tabs">
         {views.map((v) => (
           <button key={v.id} type="button" role="tab" aria-selected={v.id === activeView?.id} onClick={() => setActiveViewId(v.id)}>
-            {v.name}
+            <TableIcon />
+            <span className="view-tab-name">{v.name}</span>
           </button>
         ))}
         {canEdit && (
-          <button type="button" onClick={() => void addView()}>
+          <button type="button" className="view-tabs-action" onClick={() => void addView()}>
             {TEXT_ADD_VIEW}
           </button>
         )}
         {canEdit && activeView !== undefined && (
-          <button type="button" onClick={() => setSettingsOpen(true)}>
+          <button type="button" className="view-tabs-action" onClick={() => setSettingsOpen(true)}>
             {TEXT_VIEW_SETTINGS}
           </button>
         )}
@@ -142,9 +164,11 @@ export function TableViews(props: { tableId: string; embedded?: boolean }): Reac
   if (table.isError || snapshot === undefined) return <p>{TEXT_LOAD_ERROR}</p>;
   if (embedded && snapshot.table.inTrash) return null;
   return (
-    <section>
-      <h2>{snapshot.table.name}</h2>
-      {embedded && <a href={`${TABLE_PAGE_PATH}/${tableId}`}>{TEXT_OPEN_TABLE}</a>}
+    <section className={embedded ? "card table-views table-views-embedded" : "table-views"}>
+      <div className="page-header">
+        <h2>{snapshot.table.name}</h2>
+        {embedded && <a href={`${TABLE_PAGE_PATH}/${tableId}`}>{TEXT_OPEN_TABLE}</a>}
+      </div>
       <TableViewsBody
         table={table}
         views={snapshot.views}

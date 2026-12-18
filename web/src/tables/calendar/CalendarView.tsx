@@ -3,6 +3,7 @@ import FullCalendar from "@fullcalendar/react";
 import { useMemo } from "react";
 import type { Column, Row, View } from "../../api/types";
 import { asText, normalizeValue } from "../cellValues";
+import "./CalendarView.css";
 
 const TEXT_CHOOSE_DATE_COLUMN = "日付の列を選んでください";
 const CALENDAR_INITIAL_VIEW = "dayGridMonth";
@@ -51,12 +52,14 @@ export function CalendarView({ view, columns, rows, onSelectRow }: Props): React
   );
   if (dateColumnOf(view, columns) === undefined) return <p>{TEXT_CHOOSE_DATE_COLUMN}</p>;
   return (
-    <FullCalendar
-      plugins={[dayGridPlugin]}
-      initialView={CALENDAR_INITIAL_VIEW}
-      events={events}
-      eventClick={(info) => onSelectRow(info.event.id)}
-      height="auto"
-    />
+    <div className="calendar-view">
+      <FullCalendar
+        plugins={[dayGridPlugin]}
+        initialView={CALENDAR_INITIAL_VIEW}
+        events={events}
+        eventClick={(info) => onSelectRow(info.event.id)}
+        height="auto"
+      />
+    </div>
   );
 }

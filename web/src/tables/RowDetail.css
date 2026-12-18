@@ -1,0 +1,35 @@
+.row-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.row-detail p {
+  margin: 0;
+}
+
+.row-detail-field {
+  display: grid;
+  grid-template-columns: var(--layout-field-label-width) 1fr;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-sm);
+}
+
+.row-detail-field input {
+  min-width: 0;
+  color: var(--color-ink);
+}
+
+.row-detail-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .row-detail-field {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+}

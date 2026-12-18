@@ -8,7 +8,8 @@ import { useWorkspaceApi } from "../api/WorkspaceApiProvider";
 import type { PageSummary } from "../api/types";
 import { useCanEdit } from "../auth/useMe";
 import { orderAfterMove } from "./moveOrder";
-import { TEXT_ACTION_FAILED, TEXT_LOADING, TEXT_LOAD_ERROR, titleOrUntitled } from "../text";
+import { TEXT_ACTION_FAILED, TEXT_LOADING, TEXT_LOAD_ERROR, TEXT_NAV_PAGES, titleOrUntitled } from "../text";
+import "./PageList.css";
 
 export const PAGES_QUERY_KEY = ["pages"];
 
@@ -43,22 +44,22 @@ function PageRow(props: RowProps): React.JSX.Element {
     transition: sortable.transition,
   };
   return (
-    <li ref={sortable.setNodeRef} style={style}>
+    <li ref={sortable.setNodeRef} style={style} className="item-row">
       {props.canDrag && (
-        <button type="button" aria-label={TEXT_DRAG_HANDLE} {...sortable.attributes} {...sortable.listeners}>
+        <button type="button" className="drag-handle" aria-label={TEXT_DRAG_HANDLE} {...sortable.attributes} {...sortable.listeners}>
           {SYMBOL_DRAG_HANDLE}
         </button>
       )}
-      <Link to={`/pages/${props.page.id}`}>{pageTitle(props.page)}</Link>
+      <Link className="item-row-main" to={`/pages/${props.page.id}`}>{pageTitle(props.page)}</Link>
       {props.canEdit && !props.confirming && (
-        <button type="button" onClick={props.onAskDelete}>
+        <button type="button" className="item-row-action button-danger" onClick={props.onAskDelete}>
           {TEXT_DELETE}
         </button>
       )}
       {props.canEdit && props.confirming && (
         <span role="alertdialog" aria-label={TEXT_DELETE_CONFIRM}>
           <span>{TEXT_DELETE_CONFIRM}</span>
-          <button type="button" onClick={props.onDelete}>
+          <button type="button" className="button-danger" onClick={props.onDelete}>
             {TEXT_DELETE_EXECUTE}
           </button>
           <button type="button" onClick={props.onCancelDelete}>
@@ -133,19 +134,24 @@ export function PageList(): React.JSX.Element {
 
   return (
     <main>
-      <label>
-        {TEXT_FILTER_LABEL}
-        <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} />
-      </label>
-      {canEdit && (
-        <button type="button" onClick={() => create.mutate()}>
-          {TEXT_NEW_PAGE}
-        </button>
-      )}
+      <div className="page-header">
+        <h1>{TEXT_NAV_PAGES}</h1>
+        {canEdit && (
+          <button type="button" className="button-primary" onClick={() => create.mutate()}>
+            {TEXT_NEW_PAGE}
+          </button>
+        )}
+      </div>
+      <div className="toolbar">
+        <label>
+          {TEXT_FILTER_LABEL}
+          <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        </label>
+      </div>
       {actionFailed && <p role="alert">{TEXT_ACTION_FAILED}</p>}
       <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={visible.map((page) => page.id)} strategy={verticalListSortingStrategy}>
-          <ul>
+          <ul className="item-list">
             {visible.map((page) => (
               <PageRow
                 key={page.id}

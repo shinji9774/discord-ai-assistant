@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./ViewSettings.css";
 import type { Column, Filter, FilterOp, Sort, View, ViewLayout } from "../api/types";
 
 const TEXT_DIALOG = "ビューの設定";
@@ -86,7 +87,7 @@ export function ViewSettings({ view, columns, onSave, onClose }: Props): React.J
     change({ visibleColumnIds: draft.visibleColumnIds.includes(id) ? draft.visibleColumnIds.filter((v) => v !== id) : [...draft.visibleColumnIds, id] });
 
   return (
-    <div role="dialog" aria-label={TEXT_DIALOG}>
+    <div role="dialog" className="dialog view-settings" aria-label={TEXT_DIALOG}>
       <input aria-label={TEXT_NAME_LABEL} value={draft.name} onChange={(event) => change({ name: event.target.value })} />
       <select aria-label={TEXT_LAYOUT_LABEL} value={draft.layout} onChange={(event) => change({ layout: event.target.value as ViewLayout })}>
         {LAYOUTS.map((l) => (
@@ -109,7 +110,7 @@ export function ViewSettings({ view, columns, onSave, onClose }: Props): React.J
       <fieldset>
         <legend>{TEXT_FILTERS}</legend>
         {draft.filters.map((filter, i) => (
-          <div key={i}>
+          <div key={i} className="view-settings-row">
             <ColumnSelect columns={columns} value={filter.columnId} onChange={(columnId) => setFilter(i, { ...filter, columnId })} />
             <select aria-label={TEXT_OP_LABEL} value={filter.op} onChange={(event) => setFilter(i, { ...filter, op: event.target.value as FilterOp })}>
               {opsFor(columnOf(filter.columnId)).map((op) => (
@@ -121,7 +122,7 @@ export function ViewSettings({ view, columns, onSave, onClose }: Props): React.J
             {!OPS_WITHOUT_VALUE.includes(filter.op) && (
               <input aria-label={TEXT_VALUE_LABEL} value={filter.value} onChange={(event) => setFilter(i, { ...filter, value: event.target.value })} />
             )}
-            <button type="button" onClick={() => change({ filters: withoutAt(draft.filters, i) })}>
+            <button type="button" className="button-danger" onClick={() => change({ filters: withoutAt(draft.filters, i) })}>
               {TEXT_REMOVE}
             </button>
           </div>
@@ -134,13 +135,13 @@ export function ViewSettings({ view, columns, onSave, onClose }: Props): React.J
       <fieldset>
         <legend>{TEXT_SORTS}</legend>
         {draft.sorts.map((sort, i) => (
-          <div key={i}>
+          <div key={i} className="view-settings-row">
             <ColumnSelect columns={columns} value={sort.columnId} onChange={(columnId) => setSort(i, { ...sort, columnId })} />
             <label>
               <input type="checkbox" checked={sort.descending} onChange={(event) => setSort(i, { ...sort, descending: event.target.checked })} />
               {TEXT_DESCENDING}
             </label>
-            <button type="button" onClick={() => change({ sorts: withoutAt(draft.sorts, i) })}>
+            <button type="button" className="button-danger" onClick={() => change({ sorts: withoutAt(draft.sorts, i) })}>
               {TEXT_REMOVE}
             </button>
           </div>
@@ -161,12 +162,14 @@ export function ViewSettings({ view, columns, onSave, onClose }: Props): React.J
       </fieldset>
 
       {noColumnSelected && <p role="alert">{TEXT_NO_VISIBLE_COLUMN}</p>}
-      <button type="button" disabled={draft.name.trim() === "" || noColumnSelected} onClick={() => onSave(toSaved(draft, columns))}>
-        {TEXT_SAVE}
-      </button>
-      <button type="button" onClick={onClose}>
-        {TEXT_CLOSE}
-      </button>
+      <div className="view-settings-actions">
+        <button type="button" disabled={draft.name.trim() === "" || noColumnSelected} onClick={() => onSave(toSaved(draft, columns))} className="button-primary">
+          {TEXT_SAVE}
+        </button>
+        <button type="button" onClick={onClose}>
+          {TEXT_CLOSE}
+        </button>
+      </div>
     </div>
   );
 }

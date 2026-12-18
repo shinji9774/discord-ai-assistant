@@ -7,7 +7,8 @@ import { PAGES_QUERY_KEY } from "../pages/PageList";
 import { classifyFailure } from "../tables/failure";
 import { tableListQueryKey } from "../tables/tableList";
 import { tableQueryKey } from "../tables/useTable";
-import { TEXT_ACTION_FAILED, TEXT_LOADING, TEXT_LOAD_ERROR, TEXT_PERMISSION_LOST } from "../text";
+import { TEXT_ACTION_FAILED, TEXT_LOADING, TEXT_LOAD_ERROR, TEXT_NAV_TRASH, TEXT_PERMISSION_LOST } from "../text";
+import "./TrashPage.css";
 
 const TRASH_QUERY_KEY = ["trash"];
 
@@ -40,14 +41,14 @@ function purgeOnText(item: TrashItem): string {
 function TrashRow(props: { item: TrashItem; canEdit: boolean; onRestore: () => void }): React.JSX.Element {
   const { item } = props;
   return (
-    <li>
-      <span>{KIND_LABELS[item.kind]}</span>
-      <span>{item.name}</span>
-      <span>{`${TEXT_DELETED_BY}: ${item.deletedBy.name}`}</span>
-      <span>{`${TEXT_DELETED_AT}: ${deletedAtText(item)}`}</span>
-      <span>{`${TEXT_PURGE_ON}: ${purgeOnText(item)}`}</span>
+    <li className="item-row">
+      <span className="trash-kind">{KIND_LABELS[item.kind]}</span>
+      <span className="item-row-main">{item.name}</span>
+      <span className="trash-meta">{`${TEXT_DELETED_BY}: ${item.deletedBy.name}`}</span>
+      <span className="trash-meta">{`${TEXT_DELETED_AT}: ${deletedAtText(item)}`}</span>
+      <span className="trash-meta">{`${TEXT_PURGE_ON}: ${purgeOnText(item)}`}</span>
       {props.canEdit && (
-        <button type="button" onClick={props.onRestore}>
+        <button type="button" className="item-row-action" onClick={props.onRestore}>
           {TEXT_RESTORE}
         </button>
       )}
@@ -97,10 +98,13 @@ export function TrashPage(): React.JSX.Element {
 
   return (
     <main>
+      <div className="page-header">
+        <h1>{TEXT_NAV_TRASH}</h1>
+      </div>
       {permissionLost && <p role="alert">{TEXT_PERMISSION_LOST}</p>}
       {actionFailed && <p role="alert">{TEXT_ACTION_FAILED}</p>}
-      {trashQuery.data.length === 0 && <p>{TEXT_EMPTY}</p>}
-      <ul aria-label={TEXT_LIST_LABEL}>
+      {trashQuery.data.length === 0 && <p className="empty-state">{TEXT_EMPTY}</p>}
+      <ul className="item-list" aria-label={TEXT_LIST_LABEL}>
         {trashQuery.data.map((item) => (
           <TrashRow key={`${item.kind}:${item.id}`} item={item} canEdit={canEdit} onRestore={() => restore.mutate(item)} />
         ))}

@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { ReactNode } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { useWorkspaceApi } from "../api/WorkspaceApiProvider";
 import { ApiError } from "../api/types";
 import type { Me } from "../api/types";
 import { MeContext } from "./useMe";
 import { TEXT_LOADING } from "../text";
+import "./AuthGate.css";
 
 const LOGIN_PATH = "/api/auth/login";
 const LOGIN_ERROR_PARAM = "login_error";
@@ -20,9 +21,6 @@ const TEXT_FAILED = "ログインに失敗しました。もう一度お試し�
 const TEXT_LOAD_ERROR = "読み込みに失敗しました。時間をおいて再読み込みしてください";
 const TEXT_READ_ONLY = "閲覧のみ";
 const TEXT_LOGOUT = "ログアウト";
-const TEXT_NAV_PAGES = "ページ";
-const TEXT_NAV_TABLES = "表";
-const TEXT_NAV_TRASH = "ゴミ箱";
 const TEXT_LOGOUT_FAILED = "ログアウトに失敗しました。もう一度お試しください";
 
 function loginErrorText(reason: string): string {
@@ -38,27 +36,30 @@ function loginErrorText(reason: string): string {
 
 function SignedOut(props: { message: string | null }): React.JSX.Element {
   return (
-    <main>
-      {props.message !== null && <p role="alert">{props.message}</p>}
-      <a href={LOGIN_PATH}>{TEXT_LOGIN}</a>
+    <main className="auth-center">
+      <div className="card auth-card">
+        {props.message !== null && <p role="alert">{props.message}</p>}
+        <a className="auth-login-link" href={LOGIN_PATH}>
+          {TEXT_LOGIN}
+        </a>
+      </div>
     </main>
   );
 }
 
 function Header(props: { me: Me; logoutFailed: boolean; onLogout: () => void }): React.JSX.Element {
   return (
-    <header>
-      <nav>
-        <Link to="/">{TEXT_NAV_PAGES}</Link>
-        <Link to="/tables">{TEXT_NAV_TABLES}</Link>
-        <Link to="/trash">{TEXT_NAV_TRASH}</Link>
-      </nav>
-      <span>{props.me.name}</span>
-      {!props.me.isStaff && <span>{TEXT_READ_ONLY}</span>}
+    <header className="auth-header">
+      <span className="auth-user-name">{props.me.name}</span>
+      {!props.me.isStaff && <span className="auth-read-only">{TEXT_READ_ONLY}</span>}
       <button type="button" onClick={props.onLogout}>
         {TEXT_LOGOUT}
       </button>
-      {props.logoutFailed && <span role="alert">{TEXT_LOGOUT_FAILED}</span>}
+      {props.logoutFailed && (
+        <span role="alert" className="auth-logout-failed">
+          {TEXT_LOGOUT_FAILED}
+        </span>
+      )}
     </header>
   );
 }
@@ -84,7 +85,11 @@ export function AuthGate(props: { children: ReactNode }): React.JSX.Element {
     return <SignedOut message={null} />;
   }
   if (meQuery.isPending) {
-    return <p>{TEXT_LOADING}</p>;
+    return (
+      <main className="auth-center">
+        <p className="card auth-card">{TEXT_LOADING}</p>
+      </main>
+    );
   }
   if (meQuery.error instanceof ApiError) {
     if (meQuery.error.body.code === "not_member") {
@@ -96,7 +101,13 @@ export function AuthGate(props: { children: ReactNode }): React.JSX.Element {
     }
   }
   if (meQuery.data === undefined) {
-    return <p role="alert">{TEXT_LOAD_ERROR}</p>;
+    return (
+      <main className="auth-center">
+        <p role="alert" className="card auth-card">
+          {TEXT_LOAD_ERROR}
+        </p>
+      </main>
+    );
   }
   return (
     <MeContext.Provider value={meQuery.data}>

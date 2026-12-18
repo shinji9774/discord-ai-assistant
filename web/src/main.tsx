@@ -6,6 +6,9 @@ import { shouldRetryQuery } from "./api/retryPolicy";
 import { WorkspaceApiProvider } from "./api/WorkspaceApiProvider";
 import { httpWorkspaceApi } from "./api/workspaceApi";
 import { App } from "./App";
+import "./styles/tokens.css";
+import "./styles/base.css";
+import "./styles/components.css";
 
 const ROOT_ELEMENT_ID = "root";
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetryQuery } } });

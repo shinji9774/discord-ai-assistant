@@ -1,0 +1,12 @@
+.trash-kind {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-xs);
+}
+
+.trash-meta {
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-xs);
+}

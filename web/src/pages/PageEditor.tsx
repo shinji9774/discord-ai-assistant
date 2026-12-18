@@ -17,6 +17,7 @@ import { editorSchema } from "./editorSchema";
 import { useAutosave } from "./useAutosave";
 import type { SaveState, Snapshot } from "./useAutosave";
 import { TEXT_LOADING, TEXT_LOAD_ERROR, TEXT_PERMISSION_LOST } from "../text";
+import "./PageEditor.css";
 
 const TEXT_TITLE_LABEL = "タイトル";
 const TEXT_NEAR_LIMIT = "残りわずかです";
@@ -84,12 +85,12 @@ function PageEditorBody(props: BodyProps): React.JSX.Element {
   const conflictLatest = autosave.latest;
 
   return (
-    <div>
-      <p role="status">{SAVE_STATE_TEXT[autosave.state]}</p>
+    <div className="page-editor">
+      <p role="status" className="page-editor-status">{SAVE_STATE_TEXT[autosave.state]}</p>
       {nearLimit && <p role="alert">{TEXT_NEAR_LIMIT}</p>}
       {reason === "inTrash" && <p role="alert">{TEXT_IN_TRASH}</p>}
       {reason === "forbidden" && (
-        <div role="alert">
+        <div role="alert" className="page-editor-notice">
           <p>{TEXT_PERMISSION_LOST}</p>
           <button type="button" onClick={copyBody}>
             {TEXT_COPY_BODY}
@@ -97,6 +98,7 @@ function PageEditorBody(props: BodyProps): React.JSX.Element {
         </div>
       )}
       <input
+        className="page-editor-title"
         aria-label={TEXT_TITLE_LABEL}
         value={title}
         readOnly={reason !== null}

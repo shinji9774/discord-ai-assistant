@@ -109,20 +109,6 @@ describe("AuthGate", () => {
     expect(screen.queryByText(READ_ONLY_LABEL)).toBeNull();
   });
 
-  it("AuthGate はヘッダにページ・表・ゴミ箱へのリンクを出す", async () => {
-    // 条件: ログイン済み
-    // 内容: ページ(/)、表(/tables)、ゴミ箱(/trash) へのリンクが出る
-    renderGate({});
-    await screen.findByText(CHILD_TEXT);
-
-    const links = ["ページ", "表", "ゴミ箱"].map((name) => [name, screen.getByRole("link", { name }).getAttribute("href")]);
-    expect(links).toEqual([
-      ["ページ", "/"],
-      ["表", "/tables"],
-      ["ゴミ箱", "/trash"],
-    ]);
-  });
-
   it("AuthGate はログアウトを押すと未ログインの表示へ戻る", async () => {
     // 条件: ログイン済みでログアウトを押す
     // 内容: ログインボタンが出て、子は消える

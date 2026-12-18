@@ -27,7 +27,7 @@ export function PersonPicker(props: Props): React.JSX.Element {
   const candidates = (search.data ?? []).filter((m) => !selected.some((s) => s.id === m.id));
 
   return (
-    <div role="dialog" aria-label={TEXT_SEARCH_LABEL}>
+    <div role="dialog" className="dialog" aria-label={TEXT_SEARCH_LABEL}>
       <ul>
         {selected.map((p) => (
           <li key={p.id}>

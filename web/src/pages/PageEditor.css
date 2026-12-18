@@ -1,0 +1,35 @@
+.page-editor-status {
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink-muted);
+  font-size: var(--font-size-xs);
+}
+
+.page-editor-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.page-editor-notice p {
+  margin: 0;
+}
+
+.page-editor-title {
+  width: 100%;
+  margin-bottom: var(--space-4);
+  padding: var(--space-2) 0;
+  border-color: transparent;
+  border-radius: 0;
+  border-bottom: 1px solid var(--color-line);
+  background: transparent;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-heading);
+}
+
+.page-editor-title:focus {
+  border-color: transparent;
+  border-bottom-color: var(--color-accent);
+  box-shadow: none;
+}

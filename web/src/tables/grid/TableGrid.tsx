@@ -15,6 +15,8 @@ import { useTable } from "../useTable";
 import type { UseTable } from "../useTable";
 import { applyView } from "../viewQuery";
 import { ColumnMenu } from "./ColumnMenu";
+import { createDrawCell } from "./drawCell";
+import { GRID_HEADER_HEIGHT_PX, GRID_ROW_HEIGHT_PX, gridTheme } from "./gridTheme";
 import { PersonPicker } from "./PersonPicker";
 import { problemNotices, splitResults } from "./problemNotices";
 import { TEXT_ACTION_FAILED, TEXT_LOADING, TEXT_LOAD_ERROR, TEXT_PERMISSION_LOST } from "../../text";
@@ -270,6 +272,11 @@ export function TableGridView({ table, rows, columns, inTrash, onOpenRow }: View
         onColumnMoved={readOnly ? undefined : moveColumn}
         gridSelection={selection}
         onGridSelectionChange={setSelection}
+        theme={gridTheme}
+        drawCell={createDrawCell(columns, rows)}
+        verticalBorder={false}
+        rowHeight={GRID_ROW_HEIGHT_PX}
+        headerHeight={GRID_HEADER_HEIGHT_PX}
         rowMarkers="both"
         keybindings={{ copy: false, paste: false }}
         width="100%"

@@ -1,0 +1,61 @@
+:root {
+  --color-canvas: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-on-accent: #ffffff;
+  --color-sidebar: #eef0f4;
+  --color-ink: #1b2230;
+  --color-ink-muted: #687083;
+  --color-line: #e1e4ea;
+  --color-accent: #2f45c4;
+  --color-accent-hover: #2537a3;
+  --color-marker: #ffe27a;
+  --color-danger: #c2410c;
+  --color-danger-surface: #fff1ea;
+  --color-surface-hover: #f0f2f6;
+  --color-accent-ring: rgba(47, 69, 196, 0.2);
+  --color-backdrop: rgba(27, 34, 48, 0.4);
+
+  --font-ui: "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 28px;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --letter-spacing-heading: -0.02em;
+  --line-height-body: 1.6;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgba(27, 34, 48, 0.06), 0 1px 3px rgba(27, 34, 48, 0.08);
+  --shadow-overlay: 0 8px 24px rgba(27, 34, 48, 0.14), 0 2px 6px rgba(27, 34, 48, 0.08);
+
+  --header-height: 48px;
+  --layout-sidebar-width: 240px;
+  --layout-content-max-width: 960px;
+  --layout-dialog-width: 560px;
+  --layout-auth-card-width: 400px;
+  --layout-field-label-width: 160px;
+  --layout-view-tab-max-width: 200px;
+
+  --transition-base: 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-base: 0ms;
+  }
+}
