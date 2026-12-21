@@ -134,12 +134,12 @@ register: ## Register bot commands to Discord
 	export DISCORD_BOT_TOKEN && \
 	docker run --rm -e DISCORD_BOT_TOKEN $(REGISTER_IMAGE)
 
-voiceprobe: ## Run voiceprobe tool in docker container
+voiceprobe: image-tools ## Build tools image, run voiceprobe and report PASS or FAIL
 	@DISCORD_BOT_TOKEN=$$(aws ssm get-parameter --region $(AWS_REGION) --name $(BOT_TOKEN_PARAMETER_NAME) --with-decryption --query Parameter.Value --output text) && \
 	export DISCORD_BOT_TOKEN && \
-	GUILD_ID=$$(read -p "Enter server ID: " input && echo $$input) && \
+	GUILD_ID=$${GUILD_ID:-$$(read -p "Enter server ID: " input && echo $$input)} && \
 	export GUILD_ID && \
-	CHANNEL_ID=$$(read -p "Enter channel ID: " input && echo $$input) && \
+	CHANNEL_ID=$${CHANNEL_ID:-$$(read -p "Enter channel ID: " input && echo $$input)} && \
 	export CHANNEL_ID && \
 	OUT_DIR=$$(mktemp -d) && \
 	export OUT_DIR && \

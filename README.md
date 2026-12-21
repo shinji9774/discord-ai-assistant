@@ -586,6 +586,19 @@ PITR の復元は、元のテーブルを書き換えず、新しいテーブル
 - `go.mod` の `go` 行は、必要な最小バージョン。Go の更新に合わせて上げない。上げるときは `go` 行を書き換え、`make vet test` で確かめる。`Dockerfile` のタグの Go より新しくはできない（golang イメージは `GOTOOLCHAIN=local` なので、ビルドとテストが失敗する）。
 - 依存の更新が新しい Go を要求して CI が失敗したときは、Go の更新 PR を先にマージしてから（または `Dockerfile` のタグを手で上げてから）、依存の PR に `@dependabot rebase` とコメントして CI をやり直す。
 
+### 音声の受信と復号の実機確認
+
+dave-go、mls-go、godave、disgo のどれかを更新する PR は、マージの前に、実際の Discord で音声を受信・復号できることを確かめる。単体テストと結合テストは Discord の音声に接続しないため、この確認の代わりにならない。
+
+1. PR のブランチを checkout する。
+2. 確かめるサーバのボイスチャンネルに入る。
+3. `make voiceprobe` を実行する。サーバ ID とチャンネル ID を尋ねられる（環境変数 `GUILD_ID` と `CHANNEL_ID` があれば尋ねない）。aws CLI の認証と Docker が要る。
+4. bot が参加したら、合わせて 1 秒以上話す。録音は 2 分で終わる。
+5. 最後のログ `probe result` の `verdict` を見る。`PASS` なら通っている。`FAIL` のときは終了コードが 0 以外になる。
+6. `probe result` の行（`verdict` と `versions`）を PR に書く。
+
+合格の条件は、話者 1 人以上について、無音以外の Opus フレームを 1 秒分（50 フレーム）以上受信したこと。復号に失敗したパケットは届かないので、数に入らない。録音開始の直後に `failed to DAVE decrypt packet` が出ることがあるが、合否には使わない。話者ごとの FLAC は、表示された出力ディレクトリに残る。
+
 ### Claude のレビューコメント
 
 Dependabot が PR を作ったとき、または更新したとき（rebase や新しい版への差し替え）に、`.github/workflows/dependabot-review.yml` が日本語のレビューコメントを 1 件付ける。PR が更新されたら、同じコメントを書き換える。

@@ -1,12 +1,14 @@
-// voiceprobe は、実機確認の第 1 段で使う手元のプログラム。
-// ボイスチャンネルに参加して話者ごとの FLAC を書き、参加者数と切断をログに出す。
+// voiceprobe は、実機確認で使う手元のプログラム。
+// ボイスチャンネルに参加して話者ごとの FLAC を書き、参加者数と切断をログに出し、音声を受信・復号できたかを合否で返す。
 package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
+	"runtime/debug"
 	"time"
 
 	"discord-ai-assistant/internal/voicerecording"
@@ -23,6 +25,8 @@ const (
 	leaveTimeout    = 10 * time.Second
 	exitCodeFailure = 1
 )
+
+var errSpeechNotReceived = errors.New("no speaker reached the minimum number of received speech frames")
 
 func main() {
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
@@ -51,7 +55,8 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 	tracks := voicerecording.NewTracks(env[envOutDir], time.Now())
-	conn.Receive(tracks)
+	counter := newFrameCounter(tracks)
+	conn.Receive(counter)
 	logger.Info("recording started")
 	waitUntilDone(logger, conn, duration)
 	leaveCtx, cancelLeave := context.WithTimeout(context.Background(), leaveTimeout)
@@ -63,6 +68,17 @@ func run(logger *slog.Logger) error {
 	}
 	for _, track := range written {
 		logger.Info("track written", "user_id", track.UserID, "path", track.Path)
+	}
+	frames := counter.Frames()
+	result := verdict(frames)
+	buildInfo, _ := debug.ReadBuildInfo()
+	logger.Info("probe result",
+		"verdict", result,
+		"frames", frames,
+		"min_frames", minSpeechFrames,
+		"versions", dependencyVersions(buildInfo))
+	if result == verdictFail {
+		return errSpeechNotReceived
 	}
 	return nil
 }

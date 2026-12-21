@@ -154,6 +154,8 @@ jobs:
 
             facts/go-test.txt の終了コードが 0 でなければ、verdict は「確認が必要」以上にし、checks に失敗したテストを入れる。
 
+            facts/module-changes.tsv に github.com/thomas-vilte/dave-go、github.com/thomas-vilte/mls-go、github.com/disgoorg/godave、github.com/disgoorg/disgo のどれかがあれば、verdict は「確認が必要」以上にし、checks に次の 1 件を入れる。point は「音声の受信と復号の実機確認」。reason は「DAVE の復号は実際の Discord に接続しないと確かめられない。PR のブランチで make voiceprobe を実行して話し、probe result の verdict が PASS になることを確かめる」。location は「README.md の「音声の受信と復号の実機確認」」。
+
             checks: verdict が「確認が必要」か「見送りを推奨」なら、人が確認すべき点を 1 件以上入れる。location には path:line か、changelog の URL と見出しを書く。「マージしてよい」なら空の配列にする。
 
             文章はすべて日本語で書く。
