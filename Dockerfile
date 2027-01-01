@@ -24,7 +24,7 @@ COPY internal/workspace/orderkey/testdata /src/internal/workspace/orderkey/testd
 COPY web ./
 RUN npm run build
 
-FROM alpine:3.24 AS runtime-base
+FROM alpine:3.25 AS runtime-base
 
 FROM runtime-base AS tools
 COPY --from=build-tools /out/voiceprobe /
