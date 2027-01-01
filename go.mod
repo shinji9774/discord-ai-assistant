@@ -19,7 +19,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/transcribe v1.69.0
 	github.com/aws/aws-sdk-go-v2/service/translate v1.44.0
 	github.com/aws/smithy-go v1.31.0
-	github.com/disgoorg/disgo v0.20.0
+	github.com/disgoorg/disgo v0.21.0
 	github.com/disgoorg/snowflake/v2 v2.0.3
 	github.com/go-playground/validator/v10 v10.30.6
 	github.com/google/uuid v1.6.0
@@ -27,7 +27,7 @@ require (
 	github.com/testcontainers/testcontainers-go v0.45.0
 	github.com/thomas-vilte/dave-go v0.5.2-0.20261110231643-912e81502610
 	github.com/tphakala/go-flac v1.5.0
-	github.com/tphakala/go-opus v1.5.0
+	github.com/tphakala/go-opus v1.6.0
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/image v0.49.0
 )
